@@ -1,0 +1,151 @@
+---
+import { site } from '../content/rebrand';
+import connect from '../assets/stickers/connect.svg';
+import Real from '../assets/icons/real.svg';
+import Youtube from '../assets/icons/youtube.svg';
+import Spotify from '../assets/icons/spotify.svg';
+import Linkedin from '../assets/icons/linkedin.svg';
+import Instagram from '../assets/icons/instagram.svg';
+
+const { contact, links } = site;
+const { labels } = contact;
+// Same order as the hero and footer.
+const socials = [
+  { name: 'Spotify', href: links.spotify, Icon: Spotify },
+  { name: 'YouTube', href: links.youtube, Icon: Youtube },
+  { name: 'LinkedIn', href: links.linkedin, Icon: Linkedin },
+  { name: 'Instagram', href: links.instagram, Icon: Instagram },
+];
+---
+
+<section class="section ground-green contact" id="contact">
+  <div class="container mosaic contact__grid">
+    <div class="tile ground-green contact__intro">
+        <h2 class="display">{contact.title}</h2>
+        <p>{contact.subtitle}</p>
+        <ul class="contact__links" role="list">
+          {socials.map(({ name, href, Icon }) => (
+            <li><a class="chip" href={href} target="_blank" rel="noopener"><Icon aria-hidden="true" />{name}</a></li>
+          ))}
+        </ul>
+    </div>
+    <div class="tile ground-pink pattern-dots contact__art" aria-hidden="true">
+      <img class="contact__sticker sticker slap" style="--rot: 6deg" src={connect.src} width={connect.width} height={connect.height} alt="" />
+    </div>
+
+    <div class="tile ground-white contact__panel">
+      <div class="contact__success" id="contact-success" role="status" hidden>
+        <Real aria-hidden="true" />
+        <div>
+          <strong class="sub">{contact.success_title}</strong>
+          <p>{contact.success_body}</p>
+        </div>
+      </div>
+      <form class="contact__form" name="contact" method="POST" action={contact.form_action} id="contact-form">
+        <!-- Honeypot: hidden from humans, traps bots -->
+        <input type="text" name="_honey" style="display:none !important;" tabindex="-1" autocomplete="off" />
+        <input type="hidden" name="_subject" value="New CX Mixer inquiry" />
+        <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_captcha" value="false" />
+        <input type="hidden" name="_next" value={new URL(`${Astro.url.pathname}?sent=1`, Astro.site)} />
+        <div class="contact__field">
+          <label for="name">{labels.name}</label>
+          <input type="text" id="name" name="name" required autocomplete="name" />
+        </div>
+        <div class="contact__field">
+          <label for="email">{labels.email}</label>
+          <input type="email" id="email" name="email" required autocomplete="email" />
+        </div>
+        <div class="contact__field">
+          <label for="company">{labels.company}</label>
+          <input type="text" id="company" name="company" autocomplete="organization" />
+        </div>
+        <div class="contact__field">
+          <label for="type">{labels.inquiry_type}</label>
+          <select id="type" name="inquiry_type" required>
+            <option value="" disabled selected>{contact.inquiry_prompt}</option>
+            {contact.inquiry_types.map((t: string) => <option value={t}>{t}</option>)}
+          </select>
+        </div>
+        <div class="contact__field contact__field--full contact__field--grow">
+          <label for="message">{labels.message}</label>
+          <textarea id="message" name="message" rows="5" required></textarea>
+        </div>
+        <button type="submit" class="btn btn--green">{contact.submit}</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  // FormSubmit redirects back with ?sent=1 after a successful submission:
+  // show the confirmation instead of the form, then clean the URL.
+  if (new URLSearchParams(location.search).get('sent') === '1') {
+    document.getElementById('contact-success')?.removeAttribute('hidden');
+    document.getElementById('contact-form')?.setAttribute('hidden', '');
+    requestAnimationFrame(() => {
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      history.replaceState(null, '', location.pathname + location.hash);
+    });
+  }
+</script>
+
+<style>
+  .contact__grid { grid-template-columns: 5fr 7fr; grid-template-rows: auto 1fr; }
+  .contact__panel { grid-column: 2; grid-row: 1 / 3; display: grid; }
+
+  .contact__intro { display: grid; align-content: start; gap: var(--sp-md); padding: clamp(2rem, 1rem + 3vw, 3.5rem); }
+  .contact__art { display: grid; place-items: center; min-height: 16rem; padding: var(--sp-lg); }
+  /* Two by two, so no chip is left alone on a row */
+  .contact__links { list-style: none; display: grid; grid-template-columns: repeat(2, max-content); gap: var(--sp-xs); }
+  .contact__links .chip { min-height: 44px; text-decoration: none; font-weight: 600; transition: background-color var(--fast) var(--ease); }
+  .contact__links .chip:hover { background: var(--orange); }
+  .contact__sticker { width: clamp(180px, 18vw, 250px); height: auto; }
+
+  .contact__panel { padding: clamp(2rem, 1rem + 3vw, 3.5rem); }
+  /* The message box takes the panel's spare height. */
+  .contact__form { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto 1fr auto; gap: var(--sp-md); }
+  .contact__field--grow { grid-template-rows: auto 1fr; }
+  .contact__field { display: grid; gap: var(--sp-xs); min-width: 0; }
+  .contact__field--full, .contact__form .btn { grid-column: 1 / -1; }
+  .contact__form .btn { justify-self: start; }
+
+  .contact__field label { font-weight: 700; font-size: 0.9375rem; }
+  .contact__field :is(input, select, textarea) {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.85rem;
+    border: var(--line) solid var(--ink);
+    border-radius: 0;
+    background: var(--white);
+    font-size: 1rem;
+    transition: background-color var(--fast) var(--ease);
+  }
+  .contact__field textarea { resize: vertical; min-height: 8rem; height: 100%; }
+  .contact__field select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background: var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 0.9rem center / 12px;
+  }
+  .contact__field :is(input, select, textarea) { font-weight: 600; }
+  .contact__field :is(input, select, textarea):hover { background-color: var(--paper); }
+  .contact__field :is(input, select, textarea):focus-visible { background-color: var(--white); outline-offset: 2px; box-shadow: none; }
+
+  .contact__success { display: grid; align-self: start; justify-items: center; gap: var(--sp-md); padding: var(--sp-xl) var(--sp-lg); border: var(--line) solid var(--ink); background: var(--orange); text-align: center; }
+  .contact__success svg { width: 96px; height: 96px; }
+  .contact__success .sub { display: block; margin-bottom: var(--sp-2xs); }
+
+  @media (max-width: 900px) {
+    .contact__grid { grid-template-columns: 1fr; grid-template-rows: none; }
+    .contact__panel { grid-column: auto; grid-row: auto; }
+    .contact__art { order: 3; }
+    .contact__sticker { width: 170px; }
+  }
+  @media (max-width: 360px) {
+    .contact__links { grid-template-columns: max-content; }
+  }
+  @media (max-width: 560px) {
+    .contact__form { grid-template-columns: 1fr; grid-template-rows: none; }
+    .contact__form .btn { justify-self: stretch; }
+  }
+</style>

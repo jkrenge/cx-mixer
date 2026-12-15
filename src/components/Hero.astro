@@ -1,0 +1,212 @@
+---
+import { site } from '../content/rebrand';
+import Logo from '../assets/brand/logo-primary.svg';
+import where from '../assets/words/where.svg';
+import ecommerce from '../assets/words/e-commerce.svg';
+import brands from '../assets/words/brands.svg';
+import connect from '../assets/words/connect.svg';
+import Spotify from '../assets/icons/spotify.svg';
+import Youtube from '../assets/icons/youtube.svg';
+import Play from '../assets/icons/play.svg';
+import SoundOff from '../assets/icons/sound-off.svg';
+
+const { hero, links } = site;
+const base = import.meta.env.BASE_URL;
+// Word art and grounds as on the guide's Snapshot page.
+const words = [
+  { art: where, ground: 'green', area: 'where' },
+  { art: ecommerce, ground: 'blue', area: 'ecom' },
+  { art: brands, ground: 'green', area: 'brands' },
+  { art: connect, ground: 'pink', area: 'connect' },
+];
+---
+
+<section class="hero mosaic" aria-labelledby="hero-title">
+  <h1 id="hero-title" class="sr-only">{hero.title}</h1>
+
+  <div class="tile hero__sky">
+    <div class="pattern-clouds hero__clouds" aria-hidden="true"></div>
+    <Logo class="hero__logo" aria-hidden="true" />
+  </div>
+
+  {words.map((w, i) => (
+    <div class={`tile ground-${w.ground} hero__word`} style={`grid-area:${w.area};--i:${i}`} aria-hidden="true">
+      <img src={w.art.src} alt="" width={w.art.width} height={w.art.height} />
+    </div>
+  ))}
+
+  <div class="tile hero__deco" aria-hidden="true">
+    <div class="ground-pink pattern-stripes"></div>
+    <div class="ground-white pattern-zebra"></div>
+  </div>
+
+  <div class="tile ground-orange hero__text">
+    <p class="sub">{hero.title_em}</p>
+    <p>{hero.subtitle}</p>
+  </div>
+
+  <div class="tile ground-white hero__cta">
+    <a href="#collective" class="btn btn--green">{hero.cta_primary}</a>
+    <a href="#events" class="btn">{hero.cta_secondary}</a>
+    <p class="hero__listen">
+      <span>{hero.listen_label}</span>
+      <a href={links.spotify} target="_blank" rel="noopener" aria-label="Spotify"><Spotify aria-hidden="true" /></a>
+      <a href={links.youtube} target="_blank" rel="noopener" aria-label="YouTube"><Youtube aria-hidden="true" /></a>
+    </p>
+  </div>
+
+  <div class="tile hero__video">
+    <video autoplay muted loop playsinline id="hero-video" tabindex="-1">
+      <source src={`${base}videos/hypevideo.mp4`} type="video/mp4" />
+    </video>
+    <button type="button" class="hero__play" id="hero-play">
+      <span class="chip hero__badge" aria-hidden="true"><SoundOff aria-hidden="true" />{hero.video_badge}</span>
+      <span class="btn btn--pink"><Play aria-hidden="true" />{hero.video_cta}</span>
+    </button>
+  </div>
+</section>
+
+<script>
+  // Muted loop by default; the button restarts it with sound and controls, and the end returns to the loop.
+  const vid = document.getElementById('hero-video') as HTMLVideoElement | null;
+  const play = document.getElementById('hero-play') as HTMLButtonElement | null;
+  if (vid && play) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) vid.pause();
+    play.addEventListener('click', () => {
+      vid.muted = false;
+      vid.loop = false;
+      vid.currentTime = 0;
+      vid.controls = true;
+      play.hidden = true;
+      vid.play();
+      vid.focus();
+    });
+    vid.addEventListener('ended', () => {
+      vid.muted = true;
+      vid.loop = true;
+      vid.controls = false;
+      play.hidden = false;
+      if (!still) vid.play();
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    height: max(560px, calc(100svh - var(--hdr)));
+    border-width: 0 0 var(--line);
+    grid-template-columns: 0.8fr 1fr 1.25fr 1.05fr;
+    grid-template-rows: repeat(4, minmax(0, 1fr)) auto;
+    grid-template-areas:
+      'sky sky where video'
+      'sky sky ecom video'
+      'sky sky brands video'
+      'sky sky connect video'
+      'deco text text cta';
+  }
+
+  /* ── Sky + logo ── */
+  .hero__sky { grid-area: sky; display: grid; place-items: center; overflow: hidden; background: var(--blue); }
+  .hero__clouds { position: absolute; inset: 0 auto 0 0; width: 140%; }
+  .hero__logo { position: relative; width: min(78%, 120vh); height: auto; max-height: 78%; }
+  .hero__logo :global(g) { transform-box: fill-box; transform-origin: 50% 55%; }
+
+  /* ── Words ── */
+  .hero__word { overflow: hidden; }
+  .hero__word img { position: absolute; inset: 12% 7%; width: 86%; height: 76%; object-fit: contain; }
+
+  /* ── Bottom row ── */
+  .hero__deco { grid-area: deco; display: grid; grid-template-rows: 1fr 0.45fr; gap: var(--line); background: var(--ink); }
+  .hero__deco .pattern-zebra { background-size: 520px auto; background-position: center; }
+
+  .hero__text { grid-area: text; padding: clamp(1.25rem, 2.2vw, 2.25rem) clamp(1.25rem, 3vw, 3rem); display: grid; gap: 0.6rem; align-content: center; }
+  .hero__text .sub { font-size: clamp(2rem, 1.4rem + 1.6vw, 3.25rem); }
+  .hero__text p:not(.sub) { font-size: clamp(0.95rem, 0.85rem + 0.25vw, 1.0625rem); line-height: 1.5; }
+
+  .hero__cta { grid-area: cta; display: grid; gap: 0.5rem; align-content: center; padding: clamp(1rem, 1.6vw, 1.75rem); }
+  .hero__cta .btn { padding-inline: 0.75em; font-size: clamp(1.15rem, 0.9rem + 0.45vw, 1.5rem); }
+  .hero__listen { display: flex; align-items: center; gap: 0.25rem; margin-top: 0.25rem; font-size: 0.9375rem; }
+  .hero__listen span { margin-right: 0.25rem; }
+  .hero__listen a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: background-color var(--fast) var(--ease); }
+  .hero__listen a:hover { background: var(--pink); }
+  .hero__listen svg { width: 26px; height: 26px; }
+
+  /* ── Video ── */
+  .hero__video { grid-area: video; overflow: hidden; background: var(--ink); }
+  .hero__video video { width: 100%; height: 100%; object-fit: cover; }
+  .hero__play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1rem;
+  }
+  .hero__play:focus-visible { outline-offset: -6px; box-shadow: inset 0 0 0 9px var(--white); }
+  .hero__play .btn { align-self: center; }
+  .hero__play:hover .btn { background: var(--btn-hover); }
+  .hero__play:active .btn { transform: scale(0.97); }
+
+  /* ── Entrance: contour pops, letters inflate in reading order, words flip in; then only the clouds move ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__clouds { animation: drift 70s ease-in-out infinite alternate; }
+    .hero__logo :global(.base) { animation: pop 450ms var(--ease) both; }
+    .hero__logo :global(g:not(.base)) { animation: inflate 520ms ease-out both; animation-delay: calc(120ms + var(--i) * 85ms); }
+    .hero__logo :global(.l-c) { --i: 0; }
+    .hero__logo :global(.l-x) { --i: 1; }
+    .hero__logo :global(.l-m) { --i: 2; }
+    .hero__logo :global(.l-i) { --i: 3; }
+    .hero__logo :global(.l-x2) { --i: 3.5; }
+    .hero__logo :global(.l-e) { --i: 4.5; }
+    .hero__logo :global(.l-r) { --i: 5.5; }
+    .hero__word img { animation: flip 480ms var(--ease-bounce) both; animation-delay: calc(700ms + var(--i) * 90ms); }
+  }
+  @keyframes drift { to { transform: translateX(-28.57%); } }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.55); }
+    60% { opacity: 1; transform: scale(1.05); }
+    to { transform: scale(1); }
+  }
+  /* Scale only: fading would mix pink with the orange contour into off-palette tints. */
+  @keyframes inflate {
+    from { transform: scale(0); }
+    50% { transform: scale(1.16); }
+    75% { transform: scale(0.95); }
+    to { transform: scale(1); }
+  }
+  @keyframes flip {
+    from { opacity: 0; transform: perspective(500px) rotateX(-95deg); }
+    30% { opacity: 1; }
+    to { transform: perspective(500px) rotateX(0); }
+  }
+
+  /* ── Smaller screens ── */
+  @media (max-width: 860px) {
+    .hero {
+      height: auto;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: none;
+      grid-template-areas:
+        'sky sky'
+        'where ecom'
+        'brands connect'
+        'text video'
+        'cta video'
+        'deco deco';
+    }
+    .hero__sky { height: clamp(260px, 62vw, 480px); }
+    .hero__word { height: clamp(84px, 16vw, 128px); }
+    .hero__video { min-height: 420px; }
+    .hero__deco { height: 72px; grid-template-rows: 1fr; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 600px) {
+    .hero {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'sky' 'where' 'ecom' 'brands' 'connect' 'text' 'cta' 'video' 'deco';
+    }
+    .hero__word { height: clamp(76px, 22vw, 110px); }
+    .hero__video { min-height: 0; aspect-ratio: 4 / 5; }
+  }
+</style>

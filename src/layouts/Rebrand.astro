@@ -1,0 +1,294 @@
+---
+import '../styles/rebrand.css';
+import { site } from '../content/rebrand';
+import logoHorizontal from '../assets/brand/logo-horizontal.svg';
+import logoPrimary from '../assets/brand/logo-primary.svg';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = site.meta.title, description = site.meta.description } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const kit = site.meta.adobe_fonts_kit;
+const ogImage = new URL(`${base}new/og.png`, Astro.site);
+
+const icons = import.meta.glob<{ default: any }>('../assets/icons/*.svg', { eager: true });
+// Platform names for the link keys; also filters out non-social links like sponsor_video.
+const platforms = { spotify: 'Spotify', youtube: 'YouTube', linkedin: 'LinkedIn', instagram: 'Instagram' };
+const socials = Object.entries(platforms)
+  .filter(([key]) => site.links[key])
+  .map(([key, name]) => ({ name, href: site.links[key], Icon: icons[`../assets/icons/${key}.svg`]?.default }));
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <!-- Preview only: remove when the rebrand replaces the homepage. -->
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <link rel="icon" href={`${base}new/favicon.ico`} sizes="32x32" />
+  <link rel="icon" type="image/svg+xml" href={`${base}new/favicon.svg`} />
+  <link rel="apple-touch-icon" href={`${base}new/apple-touch-icon.png`} />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Mona+Sans:wdth,wght@125,400..800&display=swap" />
+  {kit && <link rel="stylesheet" href={`https://use.typekit.net/${kit}.css`} />}
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+  <meta property="og:image" content={ogImage} />
+  <meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+  <a class="skip btn" href="#main">{site.ui.skip_link}</a>
+
+  <header class="hdr">
+    <div class="hdr__bar container">
+      <a href={Astro.url.pathname} class="hdr__logo">
+        <img src={logoHorizontal.src} width={logoHorizontal.width} height={logoHorizontal.height} alt="CX Mixer" />
+      </a>
+
+      <nav class="hdr__nav" aria-label="Main">
+        <button class="hdr__toggle" type="button" aria-expanded="false" aria-controls="menu">
+          <span class="sr-only">{site.ui.menu}</span>
+        </button>
+        <ul class="hdr__menu" id="menu">
+          {site.nav.map((l: any) => <li><a href={l.href}>{l.label}</a></li>)}
+          <li class="hdr__menu-cta"><a href={site.nav_cta.href}>{site.nav_cta.label}</a></li>
+        </ul>
+      </nav>
+
+      <a href={site.nav_cta.href} class="btn btn--green hdr__cta">{site.nav_cta.label}</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="ft">
+    <div class="mosaic ft__grid">
+      <div class="tile pattern-clouds ft__brand">
+        <img src={logoPrimary.src} width={logoPrimary.width} height={logoPrimary.height} alt="CX Mixer" loading="lazy" class="ft__logo" />
+        <p class="sub">{site.footer.tagline}</p>
+      </div>
+
+      <nav class="tile ground-green ft__col" aria-label="Footer">
+        <ul>
+          {site.nav.map((l: any) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="tile ground-pink ft__col">
+        <ul aria-label={site.ui.socials_label}>
+          {socials.map(({ name, href, Icon }) => (
+            <li><a href={href} target="_blank" rel="noopener">{Icon && <Icon aria-hidden="true" />}{name}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="tile ground-orange ft__end">
+        <a href={site.nav_cta.href} class="btn">{site.nav_cta.label}</a>
+        <p>&copy; {new Date().getFullYear()} CX Mixer</p>
+      </div>
+
+      <div class="tile pattern-zebra ft__zebra" aria-hidden="true"></div>
+    </div>
+  </footer>
+
+  <style>
+    /* ── Header ── */
+    .hdr {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 100;
+      height: var(--hdr);
+      background: var(--white);
+      border-bottom: var(--line) solid var(--ink);
+    }
+    .hdr__bar { display: flex; align-items: center; gap: var(--sp-md); height: 100%; }
+    .hdr__logo { display: flex; align-items: center; flex: none; min-height: 48px; }
+    .hdr__logo img { width: auto; height: 44px; }
+    .hdr__nav { margin-left: auto; }
+
+    .hdr__menu { display: flex; list-style: none; }
+    .hdr__menu li:nth-child(4n + 1) { --hl: var(--pink); --fill: var(--green); }
+    .hdr__menu li:nth-child(4n + 2) { --hl: var(--orange); --fill: var(--blue); }
+    .hdr__menu li:nth-child(4n + 3) { --hl: var(--blue); --fill: var(--green); }
+    .hdr__menu li:nth-child(4n + 4) { --hl: var(--green); --fill: var(--pink); }
+    .hdr__menu a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding-inline: 0.7em;
+      font-size: 0.9375rem;
+      font-weight: 550;
+      text-decoration: none;
+      transition: background-color var(--fast) var(--ease);
+    }
+    .hdr__menu a:hover { background: var(--hl); }
+    .hdr__menu-cta { display: none; }
+    .hdr__toggle { display: none; }
+
+    @media (max-width: 960px) {
+      .hdr__nav { order: 1; margin-left: 0; }
+      .hdr__cta { margin-left: auto; }
+
+      .hdr__toggle {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        margin-right: -8px;
+      }
+      /* Two bars that cross into an X when open */
+      .hdr__toggle::before,
+      .hdr__toggle::after {
+        content: '';
+        grid-area: 1 / 1;
+        width: 26px;
+        height: 2px;
+        background: var(--ink);
+        transform: translateY(-4px);
+        transition: transform var(--fast) var(--ease);
+      }
+      .hdr__toggle::after { transform: translateY(4px); }
+      .hdr__toggle[aria-expanded='true']::before { transform: rotate(45deg); }
+      .hdr__toggle[aria-expanded='true']::after { transform: rotate(-45deg); }
+
+      .hdr__menu {
+        position: fixed;
+        inset: var(--hdr) 0 0;
+        display: grid;
+        grid-auto-rows: 1fr;
+        gap: var(--line);
+        background: var(--ink);
+        overflow-y: auto;
+        visibility: hidden;
+        clip-path: inset(0 0 100% 0);
+        transition: clip-path var(--med) var(--ease), visibility 0s var(--med);
+      }
+      .hdr__toggle[aria-expanded='true'] + .hdr__menu {
+        visibility: visible;
+        clip-path: inset(0);
+        transition: clip-path var(--med) var(--ease);
+      }
+      .hdr__menu li { display: flex; background: var(--hl); }
+      .hdr__menu li.hdr__menu-cta { --hl: var(--white); --fill: var(--pink); }
+      .hdr__menu a {
+        flex: 1;
+        min-height: 64px;
+        padding-inline: var(--gutter);
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-synthesis: none;
+        font-size: clamp(2.75rem, 10vw, 4.5rem);
+        line-height: 0.9;
+        text-transform: uppercase;
+        color: var(--fill);
+        -webkit-text-stroke: max(3px, 0.035em) var(--ink);
+        paint-order: stroke fill;
+      }
+      .hdr__menu a:hover { background: none; color: var(--white); }
+      /* Neighbouring tiles would cover an outside ring, so draw it inside. */
+      .hdr__menu a:focus-visible { outline-offset: -6px; box-shadow: inset 0 0 0 9px var(--white); }
+      :global(html:has(.hdr__toggle[aria-expanded='true'])) { overflow: hidden; }
+    }
+
+    @media (max-width: 480px) {
+      .hdr__cta { display: none; }
+      .hdr__nav { margin-left: auto; }
+      .hdr__menu-cta { display: flex; }
+    }
+
+    /* ── Footer ── */
+    .ft__grid {
+      grid-template-columns: 2fr 1fr 1fr;
+      border-inline: 0;
+      border-block: 0;
+    }
+    .ft__brand {
+      grid-row: span 2;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: var(--sp-md);
+      padding: var(--sp-xl) var(--gutter);
+      text-align: center;
+    }
+    .ft__logo { width: min(100%, 420px); }
+    .ft__col { padding: var(--sp-lg) var(--gutter); }
+    .ft__col ul { list-style: none; }
+    .ft__col a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6em;
+      min-height: 44px;
+      font-size: 1.0625rem;
+      font-weight: 550;
+      text-decoration: none;
+    }
+    .ft__col a:hover { text-decoration: underline; }
+    .ft__col :global(svg) { width: 22px; height: 22px; flex: none; }
+    .ft__end {
+      grid-column: 2 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-sm);
+      padding: var(--sp-md) var(--gutter);
+      font-size: 0.875rem;
+    }
+    .ft__zebra { grid-column: 1 / -1; min-height: 64px; background-size: 360px auto; }
+
+    @media (max-width: 900px) {
+      .ft__grid { grid-template-columns: 1fr 1fr; }
+      .ft__brand, .ft__end { grid-column: 1 / -1; grid-row: auto; }
+    }
+    @media (max-width: 420px) {
+      .ft__grid { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script>
+    addEventListener('load', () => document.documentElement.classList.add('ready'));
+
+    // Start at the top on load, unless a #section was asked for.
+    if (!location.hash) {
+      history.scrollRestoration = 'manual';
+      scrollTo(0, 0);
+    }
+
+    // Mobile menu
+    const toggle = document.querySelector<HTMLButtonElement>('.hdr__toggle')!;
+    const menu = document.getElementById('menu')!;
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      // Keep Tab inside the full-screen menu while it is open.
+      for (const el of document.querySelectorAll<HTMLElement>('main, footer, .hdr__cta')) el.inert = open;
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) setOpen(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setOpen(false); toggle.focus(); }
+    });
+    matchMedia('(min-width: 961px)').addEventListener('change', () => setOpen(false));
+
+    // Stickers slap on once when scrolled into view
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }, { threshold: 0.4 });
+    document.querySelectorAll('.sticker.slap').forEach((el) => io.observe(el));
+  </script>
+</body>
+</html>

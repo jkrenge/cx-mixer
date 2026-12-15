@@ -1,0 +1,148 @@
+---
+import { site } from '../content/rebrand';
+
+const { mixer } = site;
+const art = import.meta.glob<{ default: any }>('../assets/{shapes,stickers}/*.svg', { eager: true });
+// [file, centre x %, centre y %, rotation]: laid out like the white tile on the guide's Snapshot page.
+const pieces: [string, number, number, number][] = [
+  ['stickers/brands', 11, 30, -10],
+  ['stickers/fun', 30, 15, 12],
+  ['shapes/dot-blue', 4, 10, 0],
+  ['shapes/dot-orange', 23, 42, 0],
+  ['stickers/connect-pink', 12, 64, -9],
+  ['shapes/bar-blue', 22, 66, 0],
+  ['shapes/burst-orange', 34, 72, 0],
+  ['shapes/dot-green', 13, 88, 0],
+  ['shapes/squiggle-white', 42, 48, 0],
+  ['shapes/dot-green', 43, 11, 0],
+  ['shapes/dot-pink', 47, 30, 0],
+  ['stickers/hi', 56, 23, -8],
+  ['shapes/squares', 51, 85, 0],
+  ['shapes/arc-blue', 61, 76, 0],
+  ['shapes/burst-white', 70, 14, 0],
+  ['shapes/ribbon-green', 72, 56, 0],
+  ['shapes/squiggle-pink', 83, 33, 0],
+  ['shapes/dot-green', 88, 13, 0],
+  ['shapes/dot-orange', 94, 15, 0],
+  ['stickers/people', 90, 66, -14],
+  ['shapes/diamonds-orange', 81, 86, 0],
+  ['shapes/dot-blue', 96, 90, 0],
+];
+---
+
+<section class="mixer mosaic" aria-labelledby="mixer-title">
+  <div class="tile ground-orange mixer__head">
+    <h2 id="mixer-title" data-live={mixer.title}>{mixer.title_still}</h2>
+    <button type="button" class="btn btn--pink" id="mixer-go" hidden>{mixer.button}</button>
+  </div>
+  <div class="tile mixer__field" aria-hidden="true">
+    {pieces.map(([file, x, y, rot]) => {
+      const a = art[`../assets/${file}.svg`].default;
+      return <img class="mixer__p" src={a.src} alt="" width={a.width} height={a.height} draggable="false" data-rot={rot} style={`--x:${x}%;--y:${y}%;--w:${a.width};--h:${a.height};--rot:${rot}deg`} />;
+    })}
+  </div>
+</section>
+
+<script>
+  // Spring physics: the pointer pushes and spins nearby pieces, springs pull them home, spins settle on a full turn.
+  const field = document.querySelector<HTMLElement>('.mixer__field');
+  const go = document.getElementById('mixer-go');
+  if (field && go && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const ps = [...field.querySelectorAll<HTMLElement>('.mixer__p')].map((el) => {
+      const r = +el.dataset.rot!;
+      return { el, r, cx: 0, cy: 0, x: 0, y: 0, vx: 0, vy: 0, a: r, va: 0 };
+    });
+    const measure = () => ps.forEach((p) => {
+      p.cx = p.el.offsetLeft + p.el.offsetWidth / 2;
+      p.cy = p.el.offsetTop + p.el.offsetHeight / 2;
+    });
+    new ResizeObserver(measure).observe(field);
+
+    let raf = 0, last = 0;
+    const step = (t: number) => {
+      const dt = Math.min((t - (last || t - 16)) / 16.7, 2);
+      last = t;
+      let moving = false;
+      for (const p of ps) {
+        const home = p.r + 360 * Math.round((p.a - p.r) / 360);
+        p.vx = (p.vx - 0.014 * p.x * dt) * 0.92 ** dt;
+        p.vy = (p.vy - 0.014 * p.y * dt) * 0.92 ** dt;
+        p.va = (p.va - 0.006 * (p.a - home) * dt) * 0.955 ** dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt;
+        if (Math.abs(p.x) + Math.abs(p.y) + Math.abs(p.vx) + Math.abs(p.vy) + Math.abs(p.va) + Math.abs(p.a - home) > 0.08) moving = true;
+        else { p.x = p.y = p.vx = p.vy = p.va = 0; p.a = home; }
+        p.el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.a}deg)`;
+      }
+      raf = moving ? requestAnimationFrame(step) : 0;
+      if (!moving) last = 0;
+    };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(step); };
+
+    let px = NaN, py = NaN;
+    field.addEventListener('pointermove', (e) => {
+      const b = field.getBoundingClientRect();
+      const x = e.clientX - b.left, y = e.clientY - b.top;
+      const dx = Number.isNaN(px) ? 0 : x - px, dy = Number.isNaN(py) ? 0 : y - py;
+      px = x; py = y;
+      const R = Math.max(120, b.width / 7);
+      for (const p of ps) {
+        const rx = p.cx + p.x - x, ry = p.cy + p.y - y;
+        const d = Math.hypot(rx, ry);
+        if (d > R) continue;
+        const f = (1 - d / R) ** 2;
+        p.vx += dx * f * 0.55;
+        p.vy += dy * f * 0.55;
+        p.va += ((rx * dy - ry * dx) / R) * f * 1.6; // torque: stroking past one side spins it that way
+      }
+      wake();
+    });
+    field.addEventListener('pointerleave', () => { px = py = NaN; });
+
+    go.hidden = false;
+    const title = document.getElementById('mixer-title')!;
+    title.textContent = title.dataset.live!;
+    go.addEventListener('click', () => {
+      const w = field.offsetWidth / 2, h = field.offsetHeight / 2;
+      for (const p of ps) {
+        const rx = p.cx - w, ry = p.cy - h, d = Math.hypot(rx, ry) || 1;
+        // Swirl around the centre with a little outward fling and a random spin.
+        p.vx += (-ry / d) * 22 + (rx / d) * 6;
+        p.vy += (rx / d) * 22 + (ry / d) * 6;
+        p.va += (Math.random() < 0.5 ? -1 : 1) * (18 + Math.random() * 22);
+      }
+      wake();
+    });
+  }
+</script>
+
+<style>
+  .mixer { grid-template-columns: minmax(260px, 1fr) 3fr; border-width: 0 0 var(--line); }
+
+  .mixer__head { display: grid; align-content: start; justify-items: start; gap: var(--sp-lg); padding: clamp(1.5rem, 3vw, 3rem); }
+  .mixer__head h2 { font-size: clamp(3rem, 1.5rem + 4vw, 6.5rem); }
+
+  .mixer__field {
+    height: clamp(380px, 36vw, 620px);
+    overflow: hidden;
+    touch-action: pan-y;
+    container-type: inline-size;
+  }
+  .mixer__p {
+    position: absolute;
+    /* one shared scale so every outline keeps the same weight */
+    --s: clamp(0.45px, 0.085cqi, 1.15px);
+    width: calc(var(--w) * var(--s));
+    height: calc(var(--h) * var(--s));
+    left: calc(var(--x) - var(--w) * var(--s) / 2);
+    top: calc(var(--y) - var(--h) * var(--s) / 2);
+    transform: rotate(var(--rot));
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  @media (max-width: 900px) {
+    .mixer { grid-template-columns: 1fr; }
+    .mixer__head { gap: var(--sp-md); }
+    .mixer__field { height: clamp(380px, 110vw, 480px); }
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+import { site } from '../content/rebrand';
+import fun from '../assets/stickers/fun.svg';
+
+const { gallery } = site;
+const base = import.meta.env.BASE_URL;
+const n = gallery.photos.length;
+
+// Some photos go 2x2. Mirror CSS dense packing to pick a rhythm that leaves no hole at 6, 4, 3 and 2 columns.
+function fills(big: Set<number>, cols: number) {
+  const used = new Set<string>();
+  let rows = 0;
+  for (let i = 0; i < n; i++) {
+    const s = big.has(i) ? 2 : 1;
+    for (let r = 0, placed = false; !placed; r++) {
+      for (let c = 0; c + s <= cols && !placed; c++) {
+        const cells = [0, 1].slice(0, s).flatMap((dr) => [0, 1].slice(0, s).map((dc) => `${r + dr},${c + dc}`));
+        if (cells.every((k) => !used.has(k))) { cells.forEach((k) => used.add(k)); rows = Math.max(rows, r + s); placed = true; }
+      }
+    }
+  }
+  return used.size === rows * cols;
+}
+let big = new Set<number>();
+search: for (let step = 3; step < 8; step++) {
+  for (let off = 0; off < step; off++) {
+    const set = new Set([...Array(n).keys()].filter((i) => i % step === off));
+    if ([6, 4, 3, 2].every((cols) => fills(set, cols))) { big = set; break search; }
+  }
+}
+---
+
+<section class="section gallery" id="gallery">
+  <div class="gallery__head ground-pink pattern-tunnel">
+    <h2>{gallery.title}</h2>
+    <img class="sticker slap gallery__sticker" style="--rot: -8deg" src={fun.src} width={fun.width} height={fun.height} alt="" />
+  </div>
+
+  <div class="container">
+    <ul class="gallery__wall mosaic" role="list">
+      {gallery.photos.map((photo: string, i: number) => (
+        <li class:list={{ 'is-big': big.has(i) }}>
+          <button class="photo" type="button" data-src={`${base}photos/${photo}.webp`} aria-label={gallery.photo_label.replace('{n}', i + 1).replace('{total}', n)}>
+            <img src={`${base}photos/${photo}.webp`} alt="" width="524" height="400" loading="lazy" decoding="async" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog class="lightbox ground-blue" aria-label={gallery.title}>
+    <form method="dialog"><button class="btn lightbox__close">{gallery.close}</button></form>
+    <img class="lightbox__img" src={`${base}photos/${gallery.photos[0]}.webp`} alt={gallery.photo_alt} loading="lazy" />
+  </dialog>
+</section>
+
+<style>
+  .gallery { padding-top: 0; }
+  .gallery__head {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: clamp(16rem, 30vw, 26rem);
+    padding: var(--sp-xl) var(--gutter);
+    margin-bottom: clamp(3rem, 2rem + 4vw, 6rem);
+    border-bottom: var(--line) solid var(--ink);
+    text-align: center;
+  }
+  .gallery__sticker { position: absolute; right: max(var(--gutter), 12%); bottom: 14%; width: clamp(7rem, 5rem + 8vw, 12rem); height: auto; }
+
+  .gallery__wall {
+    list-style: none;
+    grid-template-columns: repeat(6, 1fr);
+    grid-auto-flow: dense;
+  }
+  .gallery__wall li { aspect-ratio: 524 / 400; }
+  .gallery__wall .is-big { grid-column: span 2; grid-row: span 2; }
+  .gallery__wall .photo { width: 100%; height: 100%; border: 0; cursor: zoom-in; }
+  .gallery__wall .photo:focus-visible { outline-offset: -6px; box-shadow: inset 0 0 0 9px var(--white); }
+
+  @media (max-width: 1024px) { .gallery__wall { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 768px) { .gallery__wall { grid-template-columns: repeat(3, 1fr); } }
+
+  .lightbox {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    padding: var(--gutter);
+    place-items: center;
+  }
+  .lightbox[open] { display: grid; }
+  .lightbox::backdrop { background: var(--blue); }
+  .lightbox__close { position: absolute; top: var(--gutter); right: var(--gutter); z-index: 1; }
+  .lightbox__img { max-width: 100%; max-height: calc(100dvh - 2 * var(--gutter) - 4rem); border: var(--line) solid var(--ink); }
+  :global(html:has(.lightbox[open])) { overflow: hidden; }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('.lightbox');
+  const img = dialog?.querySelector<HTMLImageElement>('.lightbox__img');
+  document.querySelectorAll<HTMLButtonElement>('.gallery__wall .photo').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      img!.src = btn.dataset.src!;
+      dialog!.showModal();
+    });
+  });
+  // A click on the ground (not the photo or the button) closes it.
+  dialog?.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+</script>

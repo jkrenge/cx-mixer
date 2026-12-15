@@ -1,5 +1,7 @@
 # CX Mixer — Development Context
 
+> **Rebrand preview:** the new design lives at `/new/` (`src/pages/new.astro`, `src/components/`, `src/layouts/Rebrand.astro`, `src/content/rebrand.yaml`). Read [REBRAND.md](REBRAND.md) before touching it; launch steps are there too. This file describes the live homepage. Until launch, add new events, episodes and quotes to both `site.yaml` and `rebrand.yaml`.
+
 ## What This Is
 
 Single-page Astro static site for CX Mixer, a podcast and event series for e-commerce CX leaders. Hosted by Larry Thoma. Deployed to GitHub Pages at the custom domain `cxmixer.com`.

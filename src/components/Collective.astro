@@ -1,0 +1,89 @@
+---
+import { site } from '../content/rebrand';
+
+const { collective } = site;
+const icons = import.meta.glob<{ default: any }>('../assets/icons/*.svg', { eager: true });
+const icon = (name: string) => icons[`../assets/icons/${name}.svg`]?.default;
+// Pill colours and lean, like the CONNECT! x3 sticker.
+const pills = ['white', 'pink', 'blue', 'orange', 'green'];
+const lean = [-5, 3, -2, 5, -4, 2];
+---
+
+<section class="section ground-green collective" id="collective">
+  <div class="container collective__grid">
+    <div class="collective__text">
+      <h2>{collective.title}</h2>
+      <p>{collective.body}</p>
+      <p class="sub collective__quote">{collective.quote}</p>
+      <ul class="collective__values" role="list">
+        {collective.values.map((v: any) => {
+          const Icon = icon(v.icon);
+          return <li class="chip">{Icon && <Icon class="collective__value-icon" aria-hidden="true" />}{v.text}</li>;
+        })}
+      </ul>
+      <a href="#contact" class="btn btn--pink">{collective.cta}</a>
+    </div>
+
+    <div class="collective__stack ground-blue pattern-dots">
+      <ul role="list">
+        {collective.notifications.map((n: any, i: number) => {
+          const Icon = icon(n.icon);
+          return (
+            <li
+              class={`collective__pill sticker slap ground-${pills[i % pills.length]}`}
+              style={`--rot: ${lean[i % lean.length]}deg; --shift: ${i % 2 ? 1 : -1}; animation-delay: ${i * 120}ms`}
+            >
+              {Icon && <Icon class="collective__icon" aria-hidden="true" />}
+              <span>{n.text}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .collective__grid { display: grid; gap: var(--sp-xl); }
+  @media (min-width: 900px) { .collective__grid { grid-template-columns: 1fr 1.1fr; } }
+
+  .collective__text { display: grid; justify-items: start; align-content: center; gap: var(--sp-md); }
+  .collective__quote { max-width: 22ch; font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem); }
+  .collective__values { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-xs); margin-bottom: var(--sp-sm); }
+  .collective__values .chip { min-height: 44px; padding-left: 0.4em; font-size: 0.9375rem; }
+  .collective__value-icon { width: 2rem; height: 2rem; }
+
+  /* After the text in the DOM (the pills are flavour), first on screen. */
+  .collective__stack {
+    order: -1;
+    display: grid;
+    place-items: center;
+    padding: clamp(2rem, 1rem + 4vw, 4rem) var(--sp-sm);
+    border: var(--line) solid var(--ink);
+  }
+  .collective__stack ul { list-style: none; display: grid; justify-items: center; }
+  .collective__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    margin-top: -0.1em;
+    padding: 0.2em 0.7em 0.2em 0.25em;
+    border: var(--line) solid var(--ink);
+    border-radius: var(--r-pill);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 0.9rem + 2.4vw, 3rem);
+    line-height: 1;
+    text-transform: lowercase;
+    white-space: nowrap;
+    translate: calc(var(--shift) * clamp(0.5rem, 3vw, 2.5rem)) 0;
+    transition: scale var(--med) var(--ease-bounce), rotate var(--med) var(--ease-bounce);
+  }
+  .collective__pill:first-child { margin-top: 0; }
+  .collective__icon { width: 1.3em; height: 1.3em; flex: none; }
+  /* The slap animation holds `transform`, so the answer uses the separate properties: straighten and grow. */
+  .collective__pill:hover { rotate: calc(-1 * var(--rot)); scale: 1.06; }
+  @media (max-width: 768px) {
+    .collective__pill.scroll-active { rotate: calc(-1 * var(--rot)); scale: 1.06; }
+  }
+</style>

@@ -1,0 +1,71 @@
+---
+import { site } from '../content/rebrand';
+import Linkedin from '../assets/icons/linkedin.svg';
+import connect from '../assets/stickers/connect-pink.svg';
+
+const { about } = site;
+const base = import.meta.env.BASE_URL;
+const grounds = ['white', 'orange'];
+---
+
+<section class="section ground-blue about" id="about">
+  <div class="container about__layout">
+    <div class="about__text">
+      <h2 class="display">{about.title}</h2>
+      <p>{about.body_1}</p>
+      <p>{about.body_2}</p>
+    </div>
+
+    <div class="about__people">
+    <img class="about__hi sticker slap" style="--rot: 8deg" src={connect.src} width={connect.width} height={connect.height} alt="" />
+    <ul class="about__team mosaic" role="list">
+      {about.team.map((p: any, i: number) => (
+        <li class={`tile ground-${grounds[i % grounds.length]}`}>
+          <a class="about__card" href={p.linkedin} target="_blank" rel="noopener">
+            <div class="photo"><img src={`${base}photos/${p.photo}.webp`} alt="" width="600" height="600" loading="lazy" /></div>
+            <div class="about__body">
+              <h3 class="sub">{p.name}</h3>
+              <span class="about__role">{p.role}</span>
+              <span class="about__bio">{p.bio}</span>
+              <span class="chip"><Linkedin aria-hidden="true" />{about.link_label}</span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__layout { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2.5rem, 5vw, 5rem); align-items: center; }
+  .about__text { display: grid; gap: var(--sp-md); }
+  .about__people { position: relative; }
+  .about__text h2 { margin-bottom: var(--sp-xs); }
+  .about__hi { position: absolute; z-index: 1; top: -1.75rem; right: -1.5rem; width: clamp(150px, 14vw, 210px); height: auto; }
+
+  .about__team { list-style: none; grid-template-columns: 1fr 1fr; }
+  .about__card { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+  /* The tile edges already draw the outer lines, so the photo only needs its bottom one. */
+  .about__card .photo { aspect-ratio: 1; border-width: 0 0 var(--line); }
+  .about__body { flex: 1; display: grid; align-content: start; justify-items: start; gap: var(--sp-xs); padding: var(--sp-md); transition: background-color var(--fast) var(--ease); }
+  .about__role { font-weight: 700; font-size: 0.9375rem; }
+  .about__bio { font-size: 0.9375rem; margin-bottom: var(--sp-xs); }
+  .about__card:is(:hover, :focus-visible) .about__body { background: var(--green); }
+  .about__card:is(:hover, :focus-visible) .chip { background: var(--pink); }
+  .about__card:focus-visible { outline-offset: -6px; box-shadow: none; }
+  /* An odd last card spans the row, so no black mosaic cell shows beside it. */
+  @media (min-width: 481px) {
+    .about__team li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .about__team li:last-child:nth-child(odd) .photo { aspect-ratio: 2 / 1; }
+  }
+
+  @media (max-width: 900px) {
+    .about__layout { grid-template-columns: 1fr; }
+    .about__hi { right: -0.5rem; top: -1.5rem; }
+  }
+  @media (max-width: 480px) {
+    .about__team { grid-template-columns: 1fr; }
+    .about__card .photo { aspect-ratio: 4 / 3; }
+  }
+</style>
