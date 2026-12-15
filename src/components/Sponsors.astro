@@ -1,0 +1,52 @@
+---
+import { site } from '../content/rebrand';
+import brands from '../assets/stickers/brands.svg';
+
+const { sponsors, links } = site;
+---
+
+<section class="sponsors" id="sponsors">
+  <div class="sponsors__grid mosaic">
+    <div class="tile ground-orange sponsors__text">
+      <h2 class="display">{sponsors.title}</h2>
+      <p>{sponsors.body}</p>
+      <a href="#contact" class="btn btn--pink">{sponsors.cta}</a>
+    </div>
+    <div class="tile ground-pink pattern-stripes sponsors__media">
+      <div class="window sponsors__window">
+        <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <iframe src={links.sponsor_video} title={sponsors.video_title} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      <img class="sponsors__sticker sticker slap" style="--rot: -10deg" src={brands.src} width={brands.width} height={brands.height} alt="" />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Full-bleed mosaic: the outer border would double the section lines, so only the middle hairline shows. */
+  .sponsors__grid { grid-template-columns: 5fr 7fr; border: 0; border-bottom: var(--line) solid var(--ink); }
+
+  .sponsors__text {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--sp-md);
+    padding: clamp(3rem, 2rem + 5vw, 7rem) var(--gutter) clamp(3rem, 2rem + 5vw, 7rem) max(var(--gutter), (100vw - var(--max-w)) / 2);
+  }
+  .sponsors__text .btn { margin-top: var(--sp-xs); }
+
+  .sponsors__media {
+    display: grid;
+    place-items: center;
+    padding: clamp(2.5rem, 1rem + 5vw, 6rem) max(var(--gutter), (100vw - var(--max-w)) / 2) clamp(2.5rem, 1rem + 5vw, 6rem) clamp(2rem, 1rem + 4vw, 5rem);
+  }
+  .sponsors__window { position: relative; width: 100%; max-width: 760px; }
+  .sponsors__window iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--paper); }
+  .sponsors__sticker { position: absolute; z-index: 1; width: clamp(150px, 14vw, 230px); height: auto; right: max(1rem, (100vw - var(--max-w)) / 2 - 3rem); bottom: clamp(1rem, 3vw, 3rem); }
+
+  @media (max-width: 900px) {
+    .sponsors__grid { grid-template-columns: 1fr; }
+    .sponsors__text, .sponsors__media { padding-inline: var(--gutter); }
+    .sponsors__sticker { width: 130px; right: 0.5rem; bottom: 0.25rem; }
+  }
+</style>

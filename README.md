@@ -4,6 +4,8 @@ Single-page marketing site for **CX Mixer** — a podcast, event series, and com
 
 **Live site:** [cxmixer.com](https://cxmixer.com/)
 
+> **Rebrand preview:** the new design lives at `/new/` (`src/pages/new.astro`, `src/components/`, `src/layouts/Rebrand.astro`, `src/content/rebrand.yaml`). Read [REBRAND.md](REBRAND.md) before touching it; launch steps are there too. This README describes the live homepage. Until launch, add new events, episodes and quotes to both `site.yaml` and `rebrand.yaml`.
+
 ## Stack
 
 - **Astro** — static site generator

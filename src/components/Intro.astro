@@ -1,0 +1,49 @@
+---
+import { site } from '../content/rebrand';
+
+const { intro } = site;
+const icons = import.meta.glob<{ default: any }>('../assets/icons/*.svg', { eager: true });
+const grounds = ['pink', 'orange', 'blue', 'green'];
+---
+
+<section class="section ground-paper intro" aria-labelledby="intro-title">
+  <div class="container intro__layout">
+    <div class="intro__text">
+      <h2 id="intro-title">{intro.title}</h2>
+      <p>{intro.body}</p>
+      <a href="#collective" class="btn btn--pink">{intro.cta}</a>
+    </div>
+
+    <ul class="mosaic intro__grid">
+      {intro.features.map((f: any, i: number) => {
+        const Icon = icons[`../assets/icons/${f.icon}.svg`]?.default;
+        return (
+          <li class={`tile ground-${grounds[i % 4]}`}>
+            {Icon && <Icon class="intro__icon" aria-hidden="true" />}
+            <h3 class="sub">{f.title}</h3>
+            <p>{f.desc}</p>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .intro__layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2.5rem, 5vw, 6rem); align-items: center; }
+  .intro__text { display: grid; gap: var(--sp-md); justify-items: start; }
+  .intro__text h2 { font-size: clamp(3rem, 1.8rem + 4.5vw, 6.5rem); }
+
+  .intro__grid { list-style: none; grid-template-columns: 1fr 1fr; }
+  .intro__grid li { display: grid; align-content: start; gap: 0.5rem; padding: clamp(1.25rem, 2.5vw, 2rem); }
+  .intro__icon { width: 72px; height: 72px; margin-bottom: 0.75rem; }
+  .intro__grid h3 { font-size: clamp(1.75rem, 1.3rem + 1vw, 2.25rem); }
+  .intro__grid p { font-size: 0.9375rem; line-height: 1.5; }
+
+  @media (max-width: 900px) {
+    .intro__layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .intro__grid { grid-template-columns: 1fr; }
+  }
+</style>

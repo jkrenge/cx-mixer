@@ -1,0 +1,179 @@
+---
+import { site } from '../content/rebrand';
+import hi from '../assets/stickers/hi.svg';
+
+const { events } = site;
+const n = events.cards.length;
+// Ticket ground, plus the stub colour it flips to on hover.
+const grounds = [['pink', 'var(--orange)'], ['orange', 'var(--green)'], ['green', 'var(--pink)'], ['white', 'var(--blue)']];
+---
+
+<section class="section ground-blue events" id="events">
+  <div class="container">
+    <div class="events__head">
+      <h2>{events.title}</h2>
+      <p>{events.subtitle}</p>
+    </div>
+
+    <ul class="events__grid" role="list" style={n < 3 ? `max-width: ${n * 28}rem` : undefined}>
+      {events.cards.map((card: any, i: number) => {
+        const Tag = card.url ? 'a' : 'div';
+        const [ground, alt] = grounds[i % grounds.length];
+        return (
+          <li>
+            <Tag
+              class="events__card"
+              href={card.url}
+              target={card.url ? '_blank' : undefined}
+              rel={card.url ? 'noopener' : undefined}
+              style={`--alt: ${alt}; --tilt: ${i % 2 ? 1.5 : -1.5}deg`}
+            >
+              <div class={`ticket ground-${ground}`}>
+                <div class="ticket__main">
+                  <span class="chip">{card.type}</span>
+                  {/* a spaced hyphen reads as a dash: en dash, glued to the word before so no line starts with it */}
+                  <h3>{card.name.replace(' - ', '\u00a0– ')}</h3>
+                  <p>{card.desc}</p>
+                </div>
+                <div class="ticket__stub">
+                  <span class="sub">{card.status.split(' - ').map((part: string) => <span>{part}</span>)}</span>
+                </div>
+              </div>
+              {card.featured && (
+                <img class="sticker slap ticket__sticker" style="--rot: 12deg" src={hi.src} width={hi.width} height={hi.height} alt="" />
+              )}
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
+
+    <div class="events__cta">
+      <a href="#contact" class="btn btn--green">{events.cta}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .events { overflow-x: clip; }
+  .events__head { display: grid; gap: var(--sp-md); margin-bottom: var(--sp-xl); }
+  @media (min-width: 900px) {
+    .events__head { grid-template-columns: 1fr minmax(0, 28rem); align-items: end; }
+  }
+
+  .events__grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--sp-lg) var(--sp-md);
+    margin-inline: auto;
+  }
+  .events__grid li { display: grid; }
+
+  /*
+    Ticket = two stacked masks: the black card, and the coloured face cut by the same
+    zigzag but shifted inward. A horizontal shift of d draws a band of d * 15/23.43
+    across an 18x30 tooth, so d = 1.562 * line gives a true --line outline.
+    `round` fits whole teeth to any height, identically on both layers.
+  */
+  .events__card {
+    --d: calc(var(--line) * 1.562);
+    --tooth-l: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none'%3E%3Cpath d='M0 0H18V30H0L18 15Z'/%3E%3C/svg%3E");
+    --tooth-r: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 30' preserveAspectRatio='none'%3E%3Cpath d='M18 0H0V30H18L0 15Z'/%3E%3C/svg%3E");
+    position: relative;
+    display: grid;
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform var(--med) var(--ease-bounce);
+  }
+  .events__card::before, .ticket {
+    mask-image: var(--tooth-l), var(--tooth-r), linear-gradient(#000 0 0);
+    mask-repeat: no-repeat round, no-repeat round, no-repeat;
+    mask-size: 18px 30px, 18px 30px, calc(100% - 34px - 2 * var(--o)) 100%;
+    mask-position: left var(--o) top 0px, right var(--o) top 0px, center;
+  }
+  /* Black layer is a pseudo, not the link itself, so the featured sticker can overhang. */
+  .events__card::before { --o: 0px; content: ''; position: absolute; inset: 0; background: var(--ink); }
+  .ticket {
+    --o: var(--d);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-block: var(--line) solid var(--ink);
+  }
+
+  .ticket__main { flex: 1; display: grid; align-content: start; justify-items: start; gap: var(--sp-sm); padding: var(--sp-md) calc(var(--sp-md) + 18px); }
+  .ticket h3 {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.6rem + 1.2vw, 2.75rem);
+    line-height: 0.95;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--fill);
+    /* thinner at small sizes so the outlines of neighbouring letters don't touch */
+    -webkit-text-stroke: clamp(2px, 0.07em, 3px) var(--ink);
+    paint-order: stroke fill;
+  }
+  .ticket p { font-size: 0.9375rem; }
+
+  /* Perforation */
+  .ticket__stub {
+    position: relative;
+    padding: var(--sp-sm) calc(var(--sp-md) + 18px) var(--sp-md);
+    border-top: var(--line) dashed var(--ink);
+    transition: background-color var(--fast) var(--ease);
+  }
+  /* Date and time are data: keep their case, and let the line break only between them. */
+  .ticket__stub .sub { display: flex; flex-wrap: wrap; column-gap: 0.3em; font-size: 1.75rem; text-transform: none; }
+
+  .ticket__sticker { position: absolute; top: -1.75rem; right: -0.75rem; width: 6.5rem; height: auto; pointer-events: none; }
+
+  .events__card:is(:hover, :focus-visible) { transform: translateY(-6px) rotate(var(--tilt)); }
+  .events__card:is(:hover, :focus-visible) .ticket__stub { background-color: var(--alt); }
+  .events__card:active { transform: translateY(-2px) rotate(var(--tilt)) scale(0.98); }
+  .events__card:focus-visible { outline: none; box-shadow: none; }
+  .events__card:focus-visible .ticket__main { outline: 3px solid var(--ink); outline-offset: -10px; }
+
+  @media (max-width: 768px) {
+    .events__card.scroll-active { transform: translateY(-6px) rotate(var(--tilt)); }
+    .events__card.scroll-active .ticket__stub { background-color: var(--alt); }
+  }
+
+  .events__cta { display: flex; justify-content: center; margin-top: var(--sp-xl); }
+</style>
+
+<script>
+  // Phones have no hover: the one card nearest the viewport centre gets .scroll-active,
+  // and each section styles that like its hover. Owned here for the whole page.
+  const mq = matchMedia('(max-width: 768px)');
+  const targets = Array.from(document.querySelectorAll('.events__card, .yt-card, .quotes__card, .collective__pill'));
+  let active: Element | null = null;
+  let ticking = false;
+
+  function update() {
+    ticking = false;
+    let closest: Element | null = null;
+    if (mq.matches) {
+      const cx = innerWidth / 2, cy = innerHeight / 2;
+      let best = Infinity;
+      for (const el of targets) {
+        const r = el.getBoundingClientRect();
+        // 2D distance so cards in a sideways rail compete fairly.
+        const dist = Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy);
+        if (dist < best) { best = dist; closest = el; }
+      }
+    }
+    if (closest !== active) {
+      active?.classList.remove('scroll-active');
+      closest?.classList.add('scroll-active');
+      active = closest;
+    }
+  }
+  const schedule = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  // Sideways rails scroll without moving the page.
+  document.addEventListener('scroll', schedule, { passive: true, capture: true });
+  update();
+</script>

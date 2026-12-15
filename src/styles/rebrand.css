@@ -1,0 +1,218 @@
+/* CX Mixer: tokens and shared classes. Section-specific CSS lives in each component. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --pink: #FB85E3;
+  --orange: #FCC700;
+  --blue: #82D6F6;
+  --green: #B8FB56;
+  --white: #FFFFFF;
+  --ink: #000000;
+  --paper: #F2F2F2;
+  --fill: var(--pink);
+
+  --line: 1.5px;
+  --hdr: 72px;
+
+  --font-display: 'trump-gothic-pro', 'League Gothic', Impact, sans-serif;
+  --font-body: 'area-inktrap-extended', 'Mona Sans', system-ui, sans-serif;
+
+  --sp-2xs: 0.25rem;
+  --sp-xs: 0.5rem;
+  --sp-sm: 1rem;
+  --sp-md: 1.5rem;
+  --sp-lg: 2.5rem;
+  --sp-xl: 4rem;
+  --sp-2xl: 6rem;
+  --sp-3xl: 10rem;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+
+  --r-pill: 9999px;
+  --r-window: 12px;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fast: 180ms;
+  --med: 400ms;
+  --slow: 700ms;
+
+  --max-w: 1280px;
+}
+
+html { scroll-padding-top: var(--hdr); -webkit-text-size-adjust: 100%; }
+/* .ready is set on load: smoothing the first #hash jump would aim at a target that moves when web fonts swap in. */
+@media (prefers-reduced-motion: no-preference) { html.ready { scroll-behavior: smooth; } }
+
+body {
+  padding-top: var(--hdr);
+  font-family: var(--font-body);
+  font-stretch: 125%;
+  font-weight: 450;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+[hidden] { display: none !important; }
+img, video { display: block; max-width: 100%; height: auto; }
+svg { max-width: 100%; }
+input, select, textarea, button { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+p { max-width: 62ch; text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: var(--line); text-underline-offset: 0.2em; }
+::selection { background: var(--green); color: var(--ink); }
+
+/* Black ring; the white inner halo keeps it visible on photos and video. */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 6px var(--white); }
+
+/* ── Type ── */
+h1, h2, .display, .sub { font-family: var(--font-display); font-weight: 700; font-synthesis: none; text-wrap: balance; }
+
+h1, h2, .display {
+  font-size: clamp(3rem, 1.6rem + 6vw, 8rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--fill);
+  /* paint-order hides the inner half of the stroke, so double it for the visible line */
+  -webkit-text-stroke: max(3px, 0.035em) var(--ink);
+  paint-order: stroke fill;
+}
+
+.sub {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  line-height: 1;
+  text-transform: lowercase;
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+}
+
+h3 { font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+
+/* ── Layout ── */
+.container { width: min(100% - 2 * var(--gutter), var(--max-w)); margin-inline: auto; }
+
+.section { padding-block: clamp(4rem, 3rem + 5vw, 8rem); border-bottom: var(--line) solid var(--ink); }
+
+.mosaic { display: grid; gap: var(--line); background: var(--ink); border: var(--line) solid var(--ink); }
+.tile { position: relative; min-width: 0; background-color: var(--white); }
+
+/* Grounds come after .tile so they win. --fill = headline colour that reads on this ground. */
+.ground-pink { background-color: var(--pink); --fill: var(--green); }
+.ground-orange { background-color: var(--orange); --fill: var(--blue); }
+.ground-blue { background-color: var(--blue); --fill: var(--green); }
+.ground-green { background-color: var(--green); --fill: var(--pink); }
+.ground-white { background-color: var(--white); --fill: var(--pink); }
+.ground-paper { background-color: var(--paper); --fill: var(--pink); }
+
+/* ── Patterns and textures ── */
+.pattern-zebra { background-image: url('../assets/patterns/zebra.svg'); }
+.pattern-stripes { background-image: url('../assets/patterns/stripes.svg'); background-repeat: round repeat; } /* whole bands only, so no stripe line lands on a tile edge */
+.pattern-shapes { background-image: url('../assets/patterns/shapes.svg'); }
+.pattern-dots { background-image: url('../assets/patterns/dots.svg'); }
+.pattern-tunnel { background-image: url('../assets/patterns/tunnel.svg'); background-size: cover; background-position: center; }
+.pattern-clouds { background-image: url('../assets/patterns/clouds.webp'); background-size: cover; background-position: center; }
+
+/* ── Controls ── */
+.btn {
+  --btn: var(--white);
+  --btn-hover: var(--orange);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 48px;
+  padding: 0.35em 1.25em 0.3em;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r-pill);
+  background: var(--btn);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-synthesis: none;
+  font-size: 1.375rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.btn:hover { background: var(--btn-hover); }
+.btn:active { transform: scale(0.97); }
+.btn svg { width: 1.1em; height: 1.1em; flex: none; }
+.btn--green { --btn: var(--green); --btn-hover: var(--pink); }
+.btn--pink { --btn: var(--pink); --btn-hover: var(--orange); }
+.btn--orange { --btn: var(--orange); --btn-hover: var(--blue); }
+.btn--blue { --btn: var(--blue); --btn-hover: var(--green); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 32px;
+  padding: 0.25em 0.85em;
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r-pill);
+  background: var(--white);
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+.chip svg { width: 1.15em; height: 1.15em; flex: none; }
+
+/* ── Frames ── */
+.window { border: var(--line) solid var(--ink); border-radius: var(--r-window) var(--r-window) 0 0; overflow: hidden; background: var(--white); }
+.window__bar { display: flex; align-items: center; gap: 6px; height: 28px; padding-inline: 12px; background: var(--paper); border-bottom: var(--line) solid var(--ink); }
+.window__bar i { width: 11px; height: 11px; border: 1px solid var(--ink); border-radius: 50%; background: var(--pink); }
+.window__bar i:nth-child(2) { background: var(--orange); }
+.window__bar i:nth-child(3) { background: var(--green); }
+
+.photo { position: relative; display: block; overflow: hidden; border: var(--line) solid var(--ink); background: var(--paper); }
+.photo img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--slow) var(--ease); }
+.photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+}
+:is(a, button).photo:is(:hover, :focus-visible) img,
+:is(a, button):is(:hover, :focus-visible) .photo img { transform: scale(1.03); }
+
+/* ── Stickers ── */
+.sticker { display: inline-block; transform: rotate(var(--rot, 0deg)); }
+
+/* Hidden only when JS can reveal it and motion is welcome; Rebrand.astro adds .is-in on view. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .sticker.slap:not(.is-in) { opacity: 0; }
+  .sticker.slap.is-in { animation: slap 520ms var(--ease-bounce) both; }
+}
+@keyframes slap {
+  from { opacity: 0; transform: scale(1.35) rotate(calc(var(--rot, 0deg) - 10deg)); }
+  40% { opacity: 1; }
+  to { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
+}
+
+/* ── Utilities ── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip { position: fixed; top: 12px; left: 12px; z-index: 200; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

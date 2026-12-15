@@ -1,0 +1,381 @@
+# ═══════════════════════════════════════════════
+# CX Mixer — Site Content
+# ═══════════════════════════════════════════════
+# Every word on the rebrand preview (/new/) lives here; the live page uses site.yaml. Rebuild with `npm run build` after edits.
+# - Plain text only: no Markdown, no *emphasis*. Headlines are set huge in
+#   condensed caps by CSS, so write them in sentence case and keep them to
+#   2-6 words.
+# - Sub-headlines are set in lowercase by CSS: hero title_em, intro feature
+#   titles, the collective quote, podcast season labels, team names,
+#   success_title and the footer tagline. Write them normally.
+# - Voice: a host greeting you at the door. Bright, warm, quick, a bit cheeky.
+#   Plain verbs, short sentences.
+# - `icon` values are file names (no extension) from src/assets/icons/.
+# - The community is "The Ecomm Collaborative" (short: "the Collaborative").
+#   Its section anchor stays #collective.
+# ═══════════════════════════════════════════════
+
+meta:
+  title: "CX Mixer | E-commerce Events, Community & Podcast"
+  description: "CX Mixer brings e-commerce brand leaders together through events, a peer community and a podcast about customer experience. No pitches, just good people."
+  # Paste an Adobe Fonts web project ID (e.g. "abc1def") to switch from the
+  # free stand-ins to Trump Gothic Pro and Area Inktrap. Empty = stand-ins.
+  adobe_fonts_kit: ""
+
+links:
+  spotify: "https://open.spotify.com/show/4a2lEUxl4dGm4CqdNm3HvZ"
+  youtube: "https://www.youtube.com/@CXMixer"
+  linkedin: "https://www.linkedin.com/company/the-cx-mixer/"
+  instagram: "https://www.instagram.com/cxmixer"
+  sponsor_video: "https://www.youtube.com/embed/u8sic_KOgOc"
+
+# ─── HEADER ───
+nav:
+  - label: "Events"
+    href: "#events"
+  - label: "The Collaborative"
+    href: "#collective"
+  - label: "Podcast"
+    href: "#podcast"
+  - label: "Sponsors"
+    href: "#sponsors"
+  - label: "About"
+    href: "#about"
+nav_cta:
+  label: "Say hi"
+  href: "#contact"
+# Screen-reader and keyboard labels in the header and footer
+ui:
+  skip_link: "Skip to content"
+  menu: "Menu"
+  socials_label: "CX Mixer elsewhere"
+
+# ─── HERO ───
+hero:
+  # title and subtitle come from the brand guide; the hero art is fixed to this wording.
+  title: "Where e‑commerce brands connect"
+  title_em: "No agenda needed"
+  subtitle: >
+    CX Mixer brings together brand leaders, operators, and industry friends
+    through curated events, honest conversations, and content that makes the
+    e-commerce world feel a little smaller and a lot more human.
+  cta_primary: "Join the Collaborative"
+  cta_secondary: "See past events"
+  listen_label: "Listen on"
+  video_cta: "Play with sound"
+  video_badge: "Sound off"
+
+# ─── INTRO ───
+intro:
+  title: "The people behind the brands"
+  body: >
+    CX Mixer is where e-commerce leaders meet good people, swap what's
+    actually working and build relationships that outlast the badge scan.
+    Events at the industry's big conferences, a podcast and a growing
+    community of operators.
+  cta: "Meet the Collaborative"
+  features:
+    - icon: "events"
+      title: "Curated events"
+      desc: "Small rooms at the industry's biggest moments."
+    - icon: "conversations"
+      title: "Honest conversations"
+      desc: "Operators share what works. No script."
+    - icon: "community"
+      title: "A trusted community"
+      desc: "Peers who share the real playbook."
+    - icon: "nosales"
+      title: "Zero sales energy"
+      desc: "No pitch decks. Just great people."
+
+# ─── MIXER (interactive confetti tile) ───
+mixer:
+  title: "Give it a stir"
+  # Shown instead of title when the pieces can't move (reduced motion or no JavaScript).
+  title_still: "In the mix"
+  button: "Mix it up"
+
+# ─── EVENTS ───
+events:
+  title: "Recent rooms"
+  subtitle: >
+    From karaoke to VIP dinners, this is where e-commerce brands got
+    together last time.
+  cta: "Ask about the next one"
+  cards:
+    - type: "Karaoke"
+      name: "Mic Drop Madness"
+      desc: "E-commerce operators trade dashboards for the mic and battle it out for karaoke glory. Great songs, questionable vocals and a room full of people who get it. No pitches, no pressure."
+      status: "05/19/26 - 9pm-12pm EST"
+      url: "https://luma.com/xql5odde"
+    - type: "Breakfast"
+      name: "Network & Nosh - New York"
+      desc: "Year 3 of Network & Nosh: e-commerce brands at an iconic NYC spot for great food, coffee and even better conversations, plus a shuttle to the conference. A good way to start the day."
+      status: "05/20/26 - 7:30am-10am EST"
+      featured: true
+      url: "https://luma.com/abn7k9ih"
+    - type: "VIP Dinner"
+      name: "The Vault - VIP Dinner"
+      desc: "Back for year two: an invite-only dinner at an exclusive NYC spot for a curated group of e-commerce leaders. Incredible food, flowing drinks, relationships built, ideas shared and nobody left hungry."
+      status: "05/20/26 - 7pm EST"
+      url: "https://luma.com/zvnk1zvn"
+
+# ─── BRANDS ───
+brands:
+  title: "Brands in the mix"
+  pause: "Pause"
+  play: "Play"
+  names:
+    - Glossier
+    - Skims
+    - Armani
+    - JD Sports
+    - YETI
+    - TravisMathew
+    - Urban Outfitters
+    - Anthropologie
+    - True Classic
+    - Everlane
+    - Vuori
+    - Tommy John
+    - Dr. Squatch
+    - Caraway
+    - BaubleBar
+    - 32 Degrees
+    - Wyze
+    - Jaxxon
+    - Olly
+    - Simple Modern
+    - Suit Shop
+    - Taylor Stitch
+    - Fanatics Live
+    - Nathan James
+    - Carpe
+
+# ─── PHOTO GALLERY ───
+gallery:
+  title: "Right people, same room"
+  photo_alt: "Guests at a CX Mixer event"
+  # Button label for each photo; {n} and {total} are filled in.
+  photo_label: "Open photo {n} of {total}"
+  close: "Close"
+  # Photos are loaded from public/photos/*.webp
+  photos:
+    - DSCF0329-crop
+    - DSCF0460-crop
+    - DSCF0353-crop
+    - DSCF0832-crop
+    - DSCF0438-crop
+    - DSCF1079-crop
+    - DSCF0504-crop
+    - DSCF0369-crop
+    - DSC02157
+    - DSCF0643-crop
+    - DSCF0559-crop
+    - DSCF0780-crop
+    - DSCF0468-crop
+    - DSCF1153-crop
+    - DSCF1323-crop
+    - DSC02163
+    - DSC02188
+    - DSCF0479-crop
+    - DSCF1207-crop
+    - DSCF0657-crop
+    - DSCF1335-crop
+
+# ─── COLLECTIVE / COMMUNITY (The Ecomm Collaborative, anchor #collective) ───
+collective:
+  title: "The conversation keeps going"
+  body: >
+    The Ecomm Collaborative is the community side of CX Mixer. Brand leaders
+    keep talking after the event, meet peers with the same headaches and lean
+    on a trusted network of e-commerce operators who get it.
+  quote: "Think of it as your industry group chat, with better people and fewer random pitches."
+  notifications:
+    - icon: "handshake"
+      text: "New connection made"
+    - icon: "insight"
+      text: "Insight shared"
+    - icon: "star"
+      text: "Tech reviewed"
+    - icon: "hot-take"
+      text: "Hot take dropped"
+    - icon: "mic"
+      text: "New podcast episode"
+    - icon: "invite"
+      text: "Event invite sent"
+  values:
+    - icon: "generous"
+      text: "Be generous"
+    - icon: "real"
+      text: "Keep it real"
+    - icon: "useful"
+      text: "Share what's useful"
+    - icon: "respect"
+      text: "Respect the room"
+    - icon: "relationships"
+      text: "Build relationships, not transactions"
+  cta: "Count me in"
+
+# ─── PODCAST ───
+podcast:
+  title: "Hit play"
+  subtitle: >
+    Smart, practical conversations with the people building customer
+    experience from the inside. Never too polished. Always worth your time.
+  season1_label: "Season 1"
+  season2_label: "Season 2"
+  season1:
+    - id: "aq8Hb2MnP4I"
+      title: "The Customer ISN'T Always Right"
+      guests: "Tommy John & True Classic"
+      ep: "Ep 1"
+    - id: "TuKgoOwyAuw"
+      title: "The Impact A Small CX Team Can Have On A Brand"
+      guests: "Carpe & Caraway Home"
+      ep: "Ep 2"
+    - id: "crH4nntwK4c"
+      title: "From Cart to Community: How Brands Build CX That Connects"
+      guests: "Glossier & BaubleBar"
+      ep: "Ep 3"
+    - id: "L9cUukPj3vM"
+      title: "Everywhere All at Once: Mastering CX Across Channels"
+      guests: "Wyze & Olly"
+      ep: "Ep 4"
+    - id: "9BSsYgxozNc"
+      title: "Gold Chains and Soap Bars: Female CX Bosses Revolutionizing Men's Brands"
+      guests: "Jaxxon & Dr. Squatch"
+      ep: "Ep 5"
+  season2:
+    - id: "s2wmJtTex5Y"
+      title: "From Cart to Closet to Cup Holder: CX For Modern Essentials"
+      guests: "Simple Modern & 32 Degrees"
+      ep: "Ep 6"
+    - id: "5wGqugOohGE"
+      title: "The Fine Print: Fighting Fraud Without Losing Customers"
+      guests: "Fanatics Live & Nathan James"
+      ep: "Ep 7"
+    - id: "D-l60gX69Ss"
+      title: "The Modern Man's Journey: From Rugged to Refined"
+      guests: "Suit Shop & Taylor Stitch"
+      ep: "Ep 8"
+    - id: "YqDJSbTcUyw"
+      title: "Quiet Luxury, Human CX: Premium Experiences Without the Snob Factor"
+      guests: "Everlane & Vuori"
+      ep: "Ep 9"
+    - id: "OWO2pbKlBDI"
+      title: "0 to 100: Building CX From Day One"
+      guests: "Breanna Moreno & Dan Kaparski"
+      ep: "Ep 10"
+    - id: "kd8OWquqcE4"
+      title: "How 8 CX Leaders Are Making AI Work — Right Now"
+      guests: "Glossier, Dr. Squatch, Caraway & more"
+      ep: "Bonus"
+
+# ─── TESTIMONIALS ───
+quotes:
+  - text: "Larry has a real gift for bringing people together. He's made a huge difference for me, and I know I'm not the only one."
+    name: "Taylor Johnson"
+    role: "Director of CX, Nathan James"
+    photo: "Taylor_Johnson"
+    url: "https://www.linkedin.com/posts/taylorj23_cxmixer-ecommerce-community-activity-7376273324777136128-O_qj"
+    accent: false
+  - text: "It's rare to find content that offers genuine insights into what's happening now in the CX world. For all my CX buddies — you gotta check out The CX Mixer podcast."
+    name: "Connor McKeown"
+    role: "Ecommerce Strategist"
+    photo: "Connor_McKeown"
+    url: "https://www.linkedin.com/posts/connor-mckeown_the-impact-a-small-cx-team-can-have-on-a-activity-7339314220515115008-9luz"
+    accent: true
+  - text: "The CX Mixer ALWAYS coming through with the best events (and podcast guests)!"
+    name: "Lisa Yarrow"
+    role: "CX at Everlane"
+    photo: "Lisa_Yarrow"
+    url: "https://www.linkedin.com/posts/lisayarrow_shoptalk-vip-lunch-recap-as-my-photographer-activity-7445239354878418945-DuPZ"
+    accent: false
+  - text: 'Stay tuned for the full episode of The CX Mixer this Friday. I consider it a "must listen."'
+    name: "Katy Eriks"
+    role: "Director of CX, SuitShop"
+    photo: "Katy_Eriks"
+    url: "https://www.linkedin.com/posts/keriks_ecommerce-cx-postpurchase-activity-7391516902994452481-MYs5"
+    accent: true
+  - text: "Two things I love... In-N-Out Burger and The CX Mixer."
+    name: "Hannah Wendt"
+    role: "Sr. Director, Wyllo"
+    photo: "Hannah_Wendt"
+    url: "https://www.linkedin.com/posts/hannahwendt_two-things-i-love-in-n-out-burger-and-share-7437948983731417088-pyRc"
+    accent: false
+  - text: "My first time being a guest on a podcast (eeeek!) and I had the best time chatting with Larry Thoma on The CX Mixer."
+    name: "Jennifer Villalba"
+    role: "Dir. of CX, 32 Degrees"
+    photo: "Jennifer_Villalba"
+    url: "https://www.linkedin.com/posts/jennifer-villalba-34999469_wait-is-this-a-scam-honestly-that-ugcPost-7387235154144014336-uGuG"
+    accent: false
+  - text: "Come join us at The CX Mixer — I promise this will be the best lunch you have."
+    name: "Nancy Gurd"
+    role: "CX Director, Caraway Home"
+    photo: "Nancy_Gurd"
+    url: "https://www.linkedin.com/posts/nancy-gurd-17b67a209_cx-mixer-lunch-palm-springs-partiful-activity-7430019821708353536-Ppw-"
+    accent: true
+
+# ─── SPONSORS ───
+sponsors:
+  title: "Show up in the right rooms"
+  body: >
+    CX Mixer works with select sponsors who want to back honest connection
+    and get seen by e-commerce decision-makers.
+  cta: "Become a sponsor"
+  video_title: "CX Mixer sponsor video"
+
+# ─── ABOUT ───
+about:
+  title: "It started with a simple idea"
+  body_1: >
+    The best part of this industry is the people in it. Conferences are full
+    of smart brands and great conversations, but the good stuff gets buried
+    under schedules, badges and back-to-back pitches.
+  body_2: >
+    So we built a space where those conversations can actually happen.
+    No forced networking. No agenda beyond real connection.
+  link_label: "Say hi on LinkedIn"
+  # Any number of people works: an odd last card spans the full width.
+  team:
+    - name: "Larry Thoma"
+      role: "Host & Creator"
+      bio: "Larry builds the rooms where e-commerce leaders actually connect: curated events, conversations and a community made for relationships."
+      photo: "larrythoma"
+      linkedin: "https://www.linkedin.com/in/larrythoma/"
+    - name: "Adam Raftshol"
+      role: "Operations & Sponsorships"
+      bio: "Adam keeps the machine running, from event logistics to sponsor relationships. He makes sure every detail lands."
+      photo: "adam_raftshol"
+      linkedin: "https://www.linkedin.com/in/adamraftshol/"
+
+# ─── CONTACT ───
+contact:
+  title: "Let's connect"
+  subtitle: "Joining the Collaborative, coming to an event, partnering, sponsoring, guesting on the podcast or just saying hi? Drop us a note."
+  # Submissions handled by FormSubmit.co (forwarded to Larry@CXMixer.com).
+  # The hash below is FormSubmit's anonymized ID for the recipient address —
+  # it keeps the email out of the page source so spam bots can't scrape it.
+  # Docs: https://formsubmit.co
+  form_action: "https://formsubmit.co/f9e3002b8bac5c02580c61a3ce6af879"
+  labels:
+    name: "Name"
+    email: "Email"
+    company: "Company"
+    inquiry_type: "Inquiry type"
+    message: "Message"
+  inquiry_prompt: "Pick the lane that fits"
+  inquiry_types:
+    - "General Inquiry"
+    - "Event Questions"
+    - "Sponsor Inquiry"
+    - "Podcast Guest"
+    - "Join the Collaborative"
+  submit: "Send your note"
+  success_title: "Thanks!"
+  success_body: "Your note is on its way. We'll get back to you soon."
+
+# ─── FOOTER ───
+footer:
+  tagline: "Good people, good food, better conversations."

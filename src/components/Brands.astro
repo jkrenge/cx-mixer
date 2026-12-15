@@ -1,0 +1,89 @@
+---
+import { site } from '../content/rebrand';
+import Play from '../assets/icons/play.svg';
+
+const { brands } = site;
+const names: string[] = brands.names;
+// Cycles the three grounds; if the last tile would match the first across the loop seam, it takes the free one.
+const ground = (i: number) => (i === names.length - 1 && i % 3 === 0 ? 1 : i % 3);
+const rows = [
+  { list: names, grounds: ['green', 'pink', 'blue'] },
+  { list: [...names].reverse(), grounds: ['pink', 'blue', 'green'], reverse: true },
+];
+---
+
+<section class="section ground-orange brands" id="brands">
+  <div class="container brands__head">
+    <h2>{brands.title}</h2>
+    <button class="btn brands__toggle" type="button" data-pause={brands.pause} data-play={brands.play}>
+      <svg class="brands__pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" /></svg>
+      <Play class="brands__play" aria-hidden="true" />
+      <span class="brands__label">{brands.pause}</span>
+    </button>
+  </div>
+
+  <div class="brands__rows">
+    {rows.map((row, r) => (
+      <div class:list={['brands__row', { 'brands__row--rev': row.reverse }]} aria-hidden={r ? 'true' : undefined}>
+        <div class="brands__track">
+          {[0, 1].map((copy) => (
+            <ul class="brands__list" role="list" aria-hidden={copy ? 'true' : undefined}>
+              {row.list.map((name, i) => (
+                <li class={`ground-${row.grounds[ground(i)]}`}>{name}</li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .brands { padding-bottom: 0; }
+  .brands__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--sp-md); margin-bottom: var(--sp-xl); }
+  .brands__toggle svg { fill: currentColor; }
+  .brands:not(.is-paused) .brands__play,
+  .brands.is-paused .brands__pause { display: none; }
+
+  .brands__rows { border-top: var(--line) solid var(--ink); }
+  .brands__row { overflow: hidden; border-bottom: var(--line) solid var(--ink); }
+  .brands__row + .brands__row { border-bottom: 0; }
+  .brands__track { display: flex; width: max-content; animation: marquee 60s linear infinite; }
+  .brands__row--rev .brands__track { animation-direction: reverse; animation-duration: 70s; }
+  .brands__list { list-style: none; display: flex; }
+  .brands__list li {
+    padding: 0.2em 0.6em 0.1em;
+    border-right: var(--line) solid var(--ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 2rem + 2.5vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--fill);
+    -webkit-text-stroke: clamp(2px, 0.07em, 3px) var(--ink);
+    paint-order: stroke fill;
+  }
+
+  /* WCAG 2.2.2: hover stops it; the toggle is the keyboard and touch way. */
+  .brands__rows:hover .brands__track,
+  .brands.is-paused .brands__track { animation-play-state: paused; }
+
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brands__track { animation: none; }
+    .brands__toggle { display: none; }
+  }
+</style>
+
+<script>
+  const section = document.querySelector('.brands');
+  const btn = section?.querySelector<HTMLButtonElement>('.brands__toggle');
+  btn?.addEventListener('click', () => {
+    const paused = section!.classList.toggle('is-paused');
+    btn.querySelector('.brands__label')!.textContent = paused ? btn.dataset.play! : btn.dataset.pause!;
+  });
+</script>

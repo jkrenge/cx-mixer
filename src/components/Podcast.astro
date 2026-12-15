@@ -1,0 +1,147 @@
+---
+import { site } from '../content/rebrand';
+import Play from '../assets/icons/play.svg';
+import Spotify from '../assets/icons/spotify.svg';
+import Youtube from '../assets/icons/youtube.svg';
+import Mic from '../assets/icons/mic.svg';
+
+const { podcast, links } = site;
+// Latest season open; earlier ones fold away behind their label.
+const seasons = [
+  { label: podcast.season2_label, eps: podcast.season2, open: true },
+  { label: podcast.season1_label, eps: podcast.season1 },
+];
+---
+
+<section class="section ground-pink podcast" id="podcast">
+  <div class="container">
+    <div class="podcast__head">
+      <div>
+        <div class="podcast__title">
+          <h2 class="display">{podcast.title}</h2>
+          <Mic class="podcast__mic sticker slap" style="--rot: 12deg" aria-hidden="true" />
+        </div>
+        <p>{podcast.subtitle}</p>
+      </div>
+      <div class="podcast__ctas">
+        <a class="btn btn--green" href={links.spotify} target="_blank" rel="noopener"><Spotify aria-hidden="true" />Spotify</a>
+        <a class="btn" href={links.youtube} target="_blank" rel="noopener"><Youtube aria-hidden="true" />YouTube</a>
+      </div>
+    </div>
+
+    {seasons.map(({ label, eps, open }) => {
+      const list = (
+        <ul class="podcast__grid" role="list">
+          {eps.map((ep: any) => (
+            <li>
+              <a class="yt-card window" href={`https://youtu.be/${ep.id}`} target="_blank" rel="noopener">
+                <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="yt-card__thumb">
+                  <img src={`https://img.youtube.com/vi/${ep.id}/maxresdefault.jpg`} alt="" width="1280" height="720" loading="lazy" />
+                </div>
+                <div class="yt-card__info">
+                  <span class="chip">{ep.ep}</span>
+                  <span class="yt-card__play" aria-hidden="true"><Play /></span>
+                  <h4>{ep.title}</h4>
+                  <p>{ep.guests}</p>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      );
+      return open ? (
+        <div class="podcast__season"><h3 class="sub">{label}</h3>{list}</div>
+      ) : (
+        <details class="podcast__season"><summary><h3 class="sub">{label}</h3></summary>{list}</details>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .podcast__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--sp-lg);
+    margin-bottom: var(--sp-xl);
+  }
+  .podcast__head p { margin-top: var(--sp-md); max-width: 48ch; }
+  .podcast__ctas { display: flex; flex-wrap: wrap; gap: var(--sp-sm); }
+  .podcast__title { display: flex; align-items: center; gap: var(--sp-sm); }
+  .podcast__mic { flex: none; width: clamp(64px, 6vw, 96px); height: auto; }
+
+  .podcast__season + .podcast__season { margin-top: var(--sp-xl); }
+  .podcast__season .sub { margin-bottom: var(--sp-md); }
+  .podcast__season summary { display: flex; align-items: center; gap: var(--sp-sm); width: fit-content; min-height: 48px; margin-bottom: var(--sp-md); list-style: none; cursor: pointer; }
+  .podcast__season summary::-webkit-details-marker { display: none; }
+  .podcast__season summary .sub { margin: 0; }
+  /* Round plus that turns into a cross when open */
+  .podcast__season summary::after {
+    content: '+' / '';
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: var(--line) solid var(--ink);
+    border-radius: 50%;
+    background: var(--white);
+    font-size: 1.75rem;
+    line-height: 1;
+    transition: background-color var(--fast) var(--ease), rotate var(--fast) var(--ease);
+  }
+  .podcast__season summary:hover::after { background: var(--green); }
+  .podcast__season[open] summary::after { rotate: 45deg; }
+
+  .podcast__grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--sp-md); }
+  .podcast__grid li { display: flex; }
+
+  .yt-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
+    transition: transform var(--fast) var(--ease);
+  }
+  .yt-card__thumb { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: var(--line) solid var(--ink); background: var(--paper); }
+  .yt-card__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--slow) var(--ease); }
+  .yt-card__play {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: var(--line) solid var(--ink);
+    border-radius: 50%;
+    background: var(--orange);
+    transition: background-color var(--fast) var(--ease), transform var(--fast) var(--ease-bounce);
+  }
+  .yt-card__play svg { width: 22px; height: 22px; margin-left: 3px; }
+  /* The play button sits in the info row, so it never covers the guests' logos in the thumbnail. */
+  .yt-card__info { flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; align-content: start; justify-items: start; gap: var(--sp-xs); padding: var(--sp-md); transition: background-color var(--fast) var(--ease); }
+  .yt-card__info :is(h4, p) { grid-column: 1 / -1; }
+  .yt-card__info h4 { font-size: 1.0625rem; font-weight: 700; line-height: 1.3; }
+  .yt-card__info p { font-size: 0.9375rem; }
+
+  .yt-card:is(:hover, :focus-visible, .scroll-active) .yt-card__info { background: var(--green); }
+  .yt-card:is(:hover, :focus-visible, .scroll-active) .yt-card__thumb img { transform: scale(1.03); }
+  .yt-card:is(:hover, :focus-visible, .scroll-active) .yt-card__play { background: var(--blue); transform: scale(1.1); }
+  .yt-card:active { transform: scale(0.985); }
+
+  /* Phones: each season becomes a swipeable rail so eleven tall cards don't stack. */
+  @media (max-width: 640px) {
+    .podcast__grid {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: 82%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--gutter);
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 8px var(--gutter) var(--sp-sm);
+    }
+    .podcast__grid li { scroll-snap-align: start; }
+  }
+</style>
