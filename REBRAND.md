@@ -121,8 +121,9 @@ Add to `events.cards`:
 - type: "Event Type"
   name: "Event Name"
   desc: "Description"
-  status: "MM/DD/YY - time"
-  url: "https://luma-or-event-link"
+  status: "Mon, Jan 11, 2027 - 5–7pm"  # date - time
+  location: "Venue area, City"  # optional
+  url: "https://luma-or-event-link"  # leave out to show "RSVP coming soon"
   featured: true  # optional, adds the sticker
 ```
 

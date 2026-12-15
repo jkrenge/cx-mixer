@@ -119,21 +119,27 @@ const season2 = podcast.season2;
         <p style="color: rgba(255,255,255,0.55); max-width: 50ch;">{eventsData.subtitle}</p>
       </div>
       <div class={`events__grid events__grid--${Math.min(eventsData.cards.length, 3)}`}>
-        {eventsData.cards.map((card: any, i: number) => (
-          <a href={card.url || '#'} target={card.url ? '_blank' : undefined} rel={card.url ? 'noopener' : undefined} class={`events__card ${card.featured ? 'events__card--featured' : ''} reveal reveal-delay-${Math.min(i + 1, 4)}`}>
+        {eventsData.cards.map((card: any, i: number) => {
+          const Tag = card.url ? 'a' : 'div';
+          return (
+          <Tag href={card.url} target={card.url ? '_blank' : undefined} rel={card.url ? 'noopener' : undefined} class={`events__card ${card.featured ? 'events__card--featured' : ''} reveal reveal-delay-${Math.min(i + 1, 4)}`}>
             <div class="events__card-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</div>
             <span class="badge badge--coral">{card.type}</span>
             <h3>{card.name}</h3>
             <p>{card.desc}</p>
             <span class="events__card-tag">{card.status}</span>
-            {card.url && (
+            {card.location && <span class="events__card-place">{card.location}</span>}
+            {card.url ? (
               <span class="events__card-cta" aria-hidden="true">
                 RSVP Now
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </span>
+            ) : (
+              <span class="events__card-place"><strong>RSVP coming soon</strong></span>
             )}
-          </a>
-        ))}
+          </Tag>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -543,6 +549,7 @@ const season2 = podcast.season2;
   .events__card h3 { color: #fff; font-size: 1.3rem; margin: 0.6rem 0 0.4rem; }
   .events__card p { color: rgba(255,255,255,0.5); font-size: 0.9rem; margin-bottom: var(--sp-md); }
   .events__card-tag { font-family: var(--font-display); font-weight: 700; font-size: 0.75rem; color: var(--teal); text-transform: uppercase; letter-spacing: 0.08em; display: block; }
+  .events__card-place { display: block; margin-top: 0.35rem; color: rgba(255,255,255,0.7); font-size: 0.85rem; }
   .events__card-cta { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: var(--sp-md); padding: 0.5rem 1rem; background: var(--magenta); color: #fff; border-radius: var(--r-pill); font-family: var(--font-display); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; transition: all var(--fast) var(--ease); }
   .events__card-cta svg { transition: transform var(--fast) var(--ease); }
   .events__card:hover .events__card-cta { background: #fff; color: var(--magenta); }

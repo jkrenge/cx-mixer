@@ -37,6 +37,8 @@ const grounds = [['pink', 'var(--orange)'], ['orange', 'var(--green)'], ['green'
                 </div>
                 <div class="ticket__stub">
                   <span class="sub">{card.status.split(' - ').map((part: string) => <span>{part}</span>)}</span>
+                  {card.location && <p>{card.location}</p>}
+                  {!card.url && <p><strong>RSVP coming soon</strong></p>}
                 </div>
               </div>
               {card.featured && (

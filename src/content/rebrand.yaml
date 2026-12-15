@@ -60,7 +60,7 @@ hero:
     through curated events, honest conversations, and content that makes the
     e-commerce world feel a little smaller and a lot more human.
   cta_primary: "Join the Collaborative"
-  cta_secondary: "See past events"
+  cta_secondary: "See upcoming events"
   listen_label: "Listen on"
   video_cta: "Play with sound"
   video_badge: "Sound off"
@@ -97,28 +97,31 @@ mixer:
 
 # ─── EVENTS ───
 events:
-  title: "Recent rooms"
+  title: "Upcoming events"
   subtitle: >
-    From karaoke to VIP dinners, this is where e-commerce brands got
-    together last time.
+    From happy hours to intimate dinners, this is where e-commerce brands
+    get together next.
   cta: "Ask about the next one"
   cards:
-    - type: "Karaoke"
-      name: "Mic Drop Madness"
-      desc: "E-commerce operators trade dashboards for the mic and battle it out for karaoke glory. Great songs, questionable vocals and a room full of people who get it. No pitches, no pressure."
-      status: "05/19/26 - 9pm-12pm EST"
-      url: "https://luma.com/xql5odde"
-    - type: "Breakfast"
-      name: "Network & Nosh - New York"
-      desc: "Year 3 of Network & Nosh: e-commerce brands at an iconic NYC spot for great food, coffee and even better conversations, plus a shuttle to the conference. A good way to start the day."
-      status: "05/20/26 - 7:30am-10am EST"
+    - type: "Happy Hour"
+      name: "NRF Kickoff Night"
+      desc: "Kick off NRF with CX Mixer. Before the dinners and hosted events start, stop by for top shelf cocktails, passed appetizers and a DJ spinning 90s R&B. Make something to take home at our hands-on activation stations: hand-roll a cigar, create a custom lip gloss, or build a charm bracelet or key chain. All guests are pre-approved, with up to two guests per brand, and we'll send you an Uber voucher for the ride over."
+      status: "Mon, Jan 11, 2027 - 5–7pm"
+      location: "Private event space near the Javits Center, New York"
       featured: true
-      url: "https://luma.com/abn7k9ih"
-    - type: "VIP Dinner"
-      name: "The Vault - VIP Dinner"
-      desc: "Back for year two: an invite-only dinner at an exclusive NYC spot for a curated group of e-commerce leaders. Incredible food, flowing drinks, relationships built, ideas shared and nobody left hungry."
-      status: "05/20/26 - 7pm EST"
-      url: "https://luma.com/zvnk1zvn"
+      url: "https://luma.com/z41ts657"
+    - type: "Dinner Series"
+      name: "Our Table by CX Mixer"
+      desc: "Our community asked for a space built for women of color in ecomm, so we made one. Our Table is a new intimate dinner series, and this is the first seating. Join 11 Director-level and above guests for a four-course dinner with three wine pairings, each course themed to a vinyl record from the 90s. Your hosts are CX Mixer NYC ambassadors Ashley of Caraway Home and Jennifer of 32 Degrees. Seating is limited and every guest is vetted before approval. Each guest gets an Uber voucher and a gift bag."
+      status: "Wed, Jan 13, 2027 - Dinner"
+      location: "Private room, New York"
+      url: "https://luma.com/be4girm3"
+    # No url yet: the card shows "RSVP coming soon" until one is added.
+    - type: "Happy Hour"
+      name: "Cigar & Whiskey Night at Manifest"
+      desc: "Start your Manifest night on a private patio with 25 ecomm logistics leaders from brands. It's casual and easy: top shelf open bar, and two cigars of your choice, one to enjoy there and one for later. Co-hosted by CX Mixer brand ambassador Andrew Sutton, VP of Fulfillment at Dr. Squatch, before everyone heads out to the evening's dinners."
+      status: "Mon, Feb 8, 2027 - 5–7pm"
+      location: "Private patio at a cigar bar near Manifest, Las Vegas"
 
 # ─── BRANDS ───
 brands:
