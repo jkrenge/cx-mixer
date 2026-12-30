@@ -1,7 +1,7 @@
 # ═══════════════════════════════════════════════
 # CX Mixer — Site Content
 # ═══════════════════════════════════════════════
-# Every word on the rebrand preview (/new/) lives here; the live page uses site.yaml. Rebuild with `npm run build` after edits.
+# Every word on the site lives here. Rebuild with `npm run build` after edits.
 # - Plain text only: no Markdown, no *emphasis*. Headlines are set huge in
 #   condensed caps by CSS, so write them in sentence case and keep them to
 #   2-6 words.
