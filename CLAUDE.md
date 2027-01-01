@@ -1,84 +1,88 @@
 # CX Mixer — Development Context
 
-> **Rebrand preview:** the new design lives at `/new/` (`src/pages/new.astro`, `src/components/`, `src/layouts/Rebrand.astro`, `src/content/rebrand.yaml`). Read [REBRAND.md](REBRAND.md) before touching it; launch steps are there too. This file describes the live homepage. Until launch, add new events, episodes and quotes to both `site.yaml` and `rebrand.yaml`.
-
 ## What This Is
 
 Single-page Astro static site for CX Mixer, a podcast and event series for e-commerce CX leaders. Hosted by Larry Thoma. Deployed to GitHub Pages at the custom domain `cxmixer.com`.
 
 ## Architecture
 
-- **Single page:** Everything is in `src/pages/index.astro` — all sections, all styles, all scripts. No routing, no subpages.
-- **Content from YAML:** All copy, data, and links live in `src/content/site.yaml`. The page loads it via Vite `?raw` import + `js-yaml` at build time. Edit YAML to change content — no need to touch Astro templates.
-- **Layout:** `src/layouts/Base.astro` handles header, footer, nav, grain overlay, scroll reveal observer, mobile nav toggle, and scroll-to-top on load.
-- **Styles:** `src/styles/global.css` is the design system (tokens, fonts, buttons, badges, grids). Page-specific styles are scoped `<style>` blocks in `index.astro`.
-- **No build tools beyond Astro:** No Tailwind, no PostCSS, no bundler config. Just Astro + CSS + vanilla JS + js-yaml.
+- **Single page, one component per section:** `src/pages/index.astro` only stacks the sections from `src/components/`: Hero, Intro, Mixer, Events, Brands, Gallery, Collective, Podcast, Quotes, Sponsors, About, Contact. Each component holds its markup, scoped `<style>` and `<script>`. No routing, no subpages.
+- **Content from YAML:** All copy, data, and links live in `src/content/rebrand.yaml`. `src/content/rebrand.ts` parses it once (Vite `?raw` + `js-yaml`) and exports `site`; components import that. Edit YAML to change content, not templates.
+- **Layout:** `src/layouts/Rebrand.astro` handles head/meta, fonts, skip link, header, mobile menu, footer, scroll-to-top on load (skipped when the URL has a `#hash`) and the sticker observer.
+- **Styles:** `src/styles/rebrand.css` holds tokens and shared classes only. Section CSS is scoped in its component.
+- **Assets:** CI vectors and textures live in `src/assets/` and are imported through Vite (`import Logo from '../assets/brand/logo-primary.svg'` gives an inline component; `.src` gives a URL for `<img>`). Photos and videos stay in `public/`.
+- **No build tools beyond Astro:** No Tailwind, no PostCSS, no UI libraries. Just Astro + CSS + vanilla TS + js-yaml.
 
 ## Key Conventions
 
-- **Base URL:** Site is served from the root at `cxmixer.com` (no `base` set in `astro.config.mjs`). All asset refs use `` `${import.meta.env.BASE_URL}filename` `` — `BASE_URL` resolves to `/`, so paths become `/filename`. If the site ever moves back to a subfolder, setting `base` in the config is the only change needed.
-- **Fonts:** Satoshi from Fontshare (display headings), Outfit from Google Fonts (body), Fraunces from Google Fonts (italic serif emphasis). Loaded via CSS `@import`.
-- **CSS variables:** All design tokens live in `:root` in `global.css`. Use `--sp-*` for spacing, `--r-*` for radius, `--fast/--med/--slow` for durations, `--ease/--ease-bounce` for timing functions.
-- **Color palette:** Deep purple base (`--ink: #1A0A2E`), magenta primary accent (`--coral/--magenta: #E91E8C`), cyan secondary (`--teal/--cyan: #53C6D6`), neon green highlight (`--neon: #7FFF00`), purple mid-tone (`--electric: #8B31C7`).
-- **Scroll reveals:** Elements with class `reveal` start invisible and animate in when they enter the viewport (IntersectionObserver in Base.astro). Add `reveal-delay-1` through `reveal-delay-5` for staggered timing.
-- **Mobile scroll spy:** On screens <= 768px, a `requestAnimationFrame` scroll loop highlights the single card closest to viewport center with `.scroll-active` class. Targets: `.intro__card, .events__card, .yt-card, .quotes__card, .community__float`. Only one element is highlighted at a time.
-- **Emphasis in YAML titles:** Use `*word*` in YAML title fields — the template auto-converts to `<em class="serif">word</em>` (Fraunces italic).
-- **Page always loads at top:** `history.scrollRestoration = 'manual'` + `window.scrollTo(0, 0)` in Base.astro.
+- **Base URL:** Site is served from the root (no `base` in `astro.config.mjs`). `public/` files use `` `${import.meta.env.BASE_URL}filename` ``; `src/assets` files go through imports. Moving to a subfolder only needs `base` set in the config.
+- **Fonts:** Brand fonts are Trump Gothic Pro (display) and Area Inktrap Extended (body). Until they are licensed, Google Fonts stand-ins load: League Gothic and Mona Sans at `font-stretch: 125%`. `--font-display` / `--font-body` name the brand font first. To switch, put the Adobe Fonts web project ID in `meta.adobe_fonts_kit` in YAML; the layout then loads `use.typekit.net/<kit>.css`. Empty = stand-ins.
+- **Tokens (`:root`):** `--pink --orange --blue --green --white --ink --paper`, `--line` (1.5px), `--hdr` (72px), `--sp-*` spacing, `--gutter`, `--max-w`, `--r-pill`, `--r-window` (the only radii), `--fast/--med/--slow`, `--ease/--ease-bounce`.
+- **Shared classes:** `.ground-{pink,orange,blue,green,white,paper}` (background + `--fill`, the headline colour for that ground), `h1, h2, .display` (outlined uppercase headline), `.sub` (lowercase black sub-headline), `.container`, `.section` (padding + black bottom line), `.mosaic` + `.tile` (grid with single black hairlines between cells), `.btn` + `.btn--{green,pink,orange,blue}`, `.chip`, `.window` + `.window__bar` (browser frame with three dots), `.photo` (outline + grain), `.pattern-{zebra,stripes,shapes,dots,tunnel,clouds}`, `.sticker` / `.sticker.slap` (one-shot stick-on when scrolled into view, angle from `--rot`), `.sr-only`.
+- **Focus:** 3px black outline, 3px offset, white halo. Keep it.
+- **Mobile scroll spy:** At <= 768px, a rAF scroll loop (in `Events.astro`, for the whole page) gives the one element nearest the viewport centre `.scroll-active`; sections style it like hover. Targets: `.events__card, .yt-card, .quotes__card, .collective__pill`.
+- **Removed in the rebrand (don't bring back):** purple/neon palette, Satoshi, Outfit and Fraunces, `*emphasis*` in YAML titles, `.reveal` scroll reveals, the page-wide grain overlay, `cxmixer_wordmark.svg` / `cxmixer_splash.svg`, Formspree.
 
-## Content System (site.yaml)
+## CI Rules (brand guide)
 
-All site content is in `src/content/site.yaml`. Structure:
+- **Colours only:** pink `#FB85E3`, orange `#FCC700`, blue `#82D6F6`, green `#B8FB56`, white, black, page grey `#F2F2F2`. No tints, gradients, glows, blur or shadows.
+- **Black is only for type and lines.** No black or dark sections, cards or footer. Text is black on every ground.
+- **Headlines:** uppercase, black outline, palette fill. Sub-headlines lowercase solid black. Playful words and stickers are the official vectors, never live type. **Logo:** never rearrange, recolour, stretch, rotate or shadow. Logos keep their delivered colours. Primary logo preferred, horizontal in the header, icon only for favicon-like uses.
+- **Official vectors** are extracted from the CI, never redrawn: `src/assets/brand/` (logo-primary, logo-horizontal, icon), `words/`, `stickers/`, `shapes/` (Mixer confetti), `patterns/`, `icons/`. Photos: thin black outline, square corners, grain (`.photo`).
+
+## Content System (rebrand.yaml)
 
 ```yaml
-meta:          # Page title + description
-links:         # Spotify, YouTube, LinkedIn, Instagram, sponsor_video URLs
-hero:          # Headline, subtitle, CTAs, video labels
-intro:         # Section copy + feature cards array
-events:        # Label, title, subtitle + cards array (each with url for linking)
-brands:        # Title + names array (for marquee)
-gallery:       # Label, title, featured photo name, photos array
-collective:    # Label, title, body, quote, notifications array, values array
-podcast:       # Label, title, subtitle + season1/season2 episode arrays
-quotes:        # Array of testimonials (text, name, role, photo, url, accent flag)
-sponsors:      # Title, body, CTA text
-about:         # Label, title, body paragraphs + team array
-contact:       # Label, title, subtitle, form_action, inquiry_types array
+meta:          # Title, description, adobe_fonts_kit
+links:         # spotify, youtube, linkedin, instagram, sponsor_video (embed URL)
+nav, nav_cta:  # Header links + CTA (also used in footer and mobile menu)
+hero:          # title (sr-only h1; art is fixed), title_em, subtitle, CTAs, listen_label, video labels
+intro:         # Title, body, cta + features (icon, title, desc)
+mixer:         # Title + button label for the confetti tile
+events:        # Title, subtitle, cta + cards (type, name, desc, status, url, featured)
+brands:        # Title + names (marquee)
+gallery:       # Title + photos (filenames in public/photos/)
+collective:    # Title, body, quote, notifications + values (icon, text), cta
+podcast:       # Title, subtitle, season labels + season1/season2 episodes
+quotes:        # text, name, role, photo, url, accent (true = wide card)
+sponsors:      # Title, body, cta
+about:         # Title, body_1, body_2, link_label + team
+contact:       # Title, subtitle, form_action, inquiry_types, submit, success text
 footer:        # Tagline
 ```
 
+**Icon names** (`icon:` fields, files in `src/assets/icons/`): events conversations community nosales handshake insight star hot-take mic invite generous real useful respect relationships spotify youtube linkedin instagram play arrow sound-off. Plain text only in YAML: no Markdown, no `*emphasis*`.
+
 ### Dynamic rendering from YAML
 
-- **Events:** Grid auto-adapts to card count (1=centered 50%, 2=50/50, 3=33% each, 4+=wraps at 3/row). Each card links to its `url` field.
-- **Community notifications:** Auto-positioned vertically based on array length, alternating left/right with staggered animation delays.
-- **Podcast episodes:** YouTube thumbnail cards auto-pulled from `img.youtube.com/vi/{id}/maxresdefault.jpg`.
-- **Quotes:** Rendered from array with profile photos from `public/quotes/` and LinkedIn post links.
-- **Team:** Rendered from array — add a person by adding an entry with name, role, bio, photo filename, and LinkedIn URL.
+- **Events:** Tickets with zigzag edges, ground colour cycles per card. 1-2 cards get a narrower grid; 3+ auto-fit (min 17rem). `featured: true` adds the HI sticker. Whole card links to `url`.
+- **Collective notifications:** A tumbling stack of pills, colours and lean cycle by index.
+- **Podcast episodes:** `.window` cards, thumbnails from `img.youtube.com/vi/{id}/maxresdefault.jpg`.
+- **Quotes:** Mixed-colour mosaic, avatars from `public/quotes/{photo}.webp`, linked to the post.
+- **Gallery:** Dense photo mosaic; some photos go 2x2, picked at build time so no holes are left.
+- **Team:** Cards from `about.team`, headshots from `public/photos/{photo}.webp`.
 
 ## Media Handling
 
-- **Raw originals** go in `public/raw_photos/` and `public/raw_videos/` — both gitignored.
-- **Compressed photos** go in `public/photos/` — webp, 600px max width, ~72 quality. Use `sharp`:
+- **Raw originals** go in `public/raw_photos/` and `public/raw_videos/` (gitignored). **Gallery photos** go in `public/photos/` as landscape webp, about 524x400 (the template assumes that ratio; `object-fit: cover` crops the rest):
   ```sh
-  node -e "require('sharp')('public/raw_photos/IMG.jpg').resize(600).webp({quality:72}).toFile('public/photos/IMG.webp')"
+  node -e "require('sharp')('public/raw_photos/IMG.jpg').resize(524,400,{fit:'cover'}).webp({quality:72}).toFile('public/photos/IMG.webp')"
   ```
-- **Compressed videos** go in `public/videos/` — mp4, h264, 720p. Use `ffmpeg`:
+- **Headshots** go in `public/photos/` as square webp (400-600px). **Videos** go in `public/videos/` (mp4, h264, 720p):
   ```sh
   ffmpeg -i raw.mp4 -c:v libx264 -preset slow -crf 26 -vf "scale=1280:720" -c:a aac -b:a 128k -movflags +faststart output.mp4
   ```
-- **Quote avatars** go in `public/quotes/` — 120px webp thumbnails:
+- **Quote avatars** go in `public/quotes/` as 120px webp:
   ```sh
   node -e "require('sharp')('public/quotes/Name.jpg').resize(120,120,{fit:'cover'}).webp({quality:80}).toFile('public/quotes/Name.webp')"
   ```
-- **Logo files:** `cxmixer_wordmark.svg` (header), `cxmixer_splash.svg` (footer + hero decoration), `favicon.svg` + `favicon.ico`.
 
 ## Content Updates
 
-All content changes go through `src/content/site.yaml`. After editing, either:
-- Push to `main` (auto-deploys via GitHub Actions), or
-- Edit directly on GitHub (pencil icon on the file) and commit — same auto-deploy.
+All content changes go through `src/content/rebrand.yaml`. Push to `main` (auto-deploys via GitHub Actions) or edit the file on GitHub and commit.
 
 ### Adding a podcast episode
-Add entry to `podcast.season1` or `podcast.season2` in YAML:
+Add to `podcast.season1` or `podcast.season2`:
 ```yaml
 - id: "youtube_video_id"
   title: "Episode Title"
@@ -87,36 +91,33 @@ Add entry to `podcast.season1` or `podcast.season2` in YAML:
 ```
 
 ### Adding a testimonial
-1. Compress profile photo: `120px webp` in `public/quotes/`
-2. Add entry to `quotes` array in YAML:
+Compress the profile photo to a 120px webp in `public/quotes/`, then add to `quotes`:
 ```yaml
 - text: "Quote text here"
   name: "Person Name"
   role: "Title, Company"
   photo: "Filename_Without_Extension"
   url: "https://linkedin.com/posts/..."
-  accent: false  # true for dark card variant
+  accent: false  # true = wide card with larger text
 ```
 
 ### Adding an event
-Add entry to `events.cards` in YAML:
+Add to `events.cards`:
 ```yaml
 - type: "Event Type"
   name: "Event Name"
   desc: "Description"
   status: "Mon, Jan 11, 2027 - 5–7pm"  # date - time
   location: "Venue area, City"  # optional
-  url: "https://partiful-or-event-link"  # leave out to show "RSVP coming soon"
-  featured: true  # optional, highlights the card
+  url: "https://luma-or-event-link"  # leave out to show "RSVP coming soon"
+  featured: true  # optional, adds the sticker
 ```
 
 ### Adding event photos
-1. Drop raw JPGs in `public/raw_photos/`
-2. Compress with sharp to `public/photos/` (600px webp)
-3. Add filename (without extension) to `gallery.photos` array in YAML
+Compress raw JPGs from `public/raw_photos/` to `public/photos/` (see above), then add each filename (no extension) to `gallery.photos`.
 
 ### Adding a team member
-Add entry to `about.team` in YAML:
+Add to `about.team` (square headshot in `public/photos/`):
 ```yaml
 - name: "Person Name"
   role: "Their Role"
@@ -127,41 +128,38 @@ Add entry to `about.team` in YAML:
 
 ## Interactive Features
 
-- **Hero video:** Autoplays muted as preview. Click/tap unmutes, restarts from beginning, shows controls. After video ends, reverts to muted loop. Play button + "Tap to play with sound" CTA at bottom of frame (avoids overlapping video captions). "Sound off" badge in corner hidden via JS `display:none` on play.
-- **Photo lightbox:** Click any masonry photo to view full-size in modal. ESC or click outside to close.
-- **Mobile scroll spy:** Single-element highlight using rAF loop that finds element closest to viewport center.
-- **Scroll reveals:** IntersectionObserver-based, one-shot (unobserved after triggering).
+- **Hero:** CSS-only entrance, once: logo contour pops, letters inflate one after another, word tiles flip in; then only the clouds drift.
+- **Hero video:** Muted autoplay loop. A real `<button>` over it restarts it with sound and controls; on end it returns to the muted loop.
+- **Mixer:** Pointer/finger stirs the confetti (springs home, spins); the button whirls everything. rAF runs only while pieces move. Reduced motion = still picture, no button.
+- **Brands marquee:** Two opposite rows; pauses on hover and with the visible Pause/Play button. Duplicates are `aria-hidden`.
+- **Photo lightbox:** Native `<dialog>`: Esc, Close button or a click on the ground closes it.
+- **Stickers:** `.sticker.slap` stick on once via IntersectionObserver in the layout; visible without JS and under reduced motion.
+- **Mobile menu:** Full-screen colour tiles, `aria-expanded`, Esc closes, hidden from tab order when closed.
+- **Contact form:** FormSubmit redirects to `?sent=1`; the page then shows the success panel instead of the form and cleans the URL.
 
 ## Deployment
 
-Push to `main` auto-deploys via `.github/workflows/deploy.yml` (Node 24, GitHub Pages). Typical deploy takes ~35 seconds. The workflow also supports `workflow_dispatch` for manual triggers.
+Push to `main` auto-deploys via `.github/workflows/deploy.yml` (Node 24, GitHub Pages, ~35 s; `workflow_dispatch` too).
 
 ## External Services
 
-- **Formspree** — contact form backend. Honeypot `_gotcha` field for bot protection. Update `contact.form_action` in YAML with your Formspree endpoint.
-- **YouTube** — podcast episodes as thumbnail cards + sponsor video iframe. Thumbnails auto-pulled from YouTube CDN.
-- **Spotify** — linked in hero, footer, and podcast CTAs (not embedded).
-- **LinkedIn** — testimonials link to original posts; team cards link to profiles. Company page: `/company/the-cx-mixer/`.
-- **Instagram** — linked in footer and contact section.
-- **Fontshare** — Satoshi font CDN.
-- **Google Fonts** — Outfit + Fraunces font CDN.
+- **FormSubmit** — contact form backend (`contact.form_action`, a hashed address forwarding to Larry). Honeypot `_honey`, hidden `_subject`, `_template`, `_captcha`, `_next` fields. Never submit the live form in tests.
+- **YouTube** — podcast thumbnails + sponsor video iframe (`links.sponsor_video`).
+- **Spotify, Instagram** — linked only (hero, podcast, contact, footer). **LinkedIn** — testimonials link to posts, team cards to profiles.
+- **Google Fonts** (League Gothic + Mona Sans stand-ins), **Adobe Fonts** (optional kit, see Fonts).
 
 ## File Structure
 
 ```
 src/
-  content/site.yaml        # ← ALL site content lives here
-  layouts/Base.astro       # Header, footer, nav, grain, scroll reveal
-  pages/index.astro        # Single-page site (template + styles + scripts)
-  styles/global.css        # Design system tokens + components
-public/
-  cxmixer_wordmark.svg     # Header logo
-  cxmixer_splash.svg       # Footer + hero branding
-  favicon.svg / .ico       # Favicons
-  photos/                  # Compressed webp event photos + headshots
-  videos/                  # Compressed mp4 (hero hype video)
-  quotes/                  # LinkedIn profile photo thumbnails
-  raw_photos/              # (gitignored) Original JPGs
-  raw_videos/              # (gitignored) Original MP4s
-  quote_input/             # (gitignored) LinkedIn screenshot inputs
+  content/rebrand.yaml        # ← ALL site content lives here
+  content/rebrand.ts          # Parses the YAML once, exports `site`
+  components/*.astro       # One file per section
+  layouts/Rebrand.astro       # Head, header, menu, footer, sticker observer
+  pages/index.astro           # Stacks the sections
+  styles/rebrand.css        # Tokens + shared classes
+  assets/                  # brand/ (logos, icon.svg favicon) words/ stickers/ shapes/ patterns/ icons/
+public/                       # favicon.ico, favicon.svg, apple-touch-icon.png, og.png
+  photos/ videos/ quotes/  # Gallery photos + headshots, hero video, avatars
+  raw_photos/ raw_videos/ quote_input/   # (gitignored)
 ```
